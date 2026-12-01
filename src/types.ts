@@ -9,7 +9,6 @@ export enum AppStatus {
   CATEGORY = 'category',
   RISK = 'risk',
   FRAUD = 'fraud',
-  STRATEGY = 'strategy',
   RESULT = 'result'
 }
 
@@ -56,12 +55,6 @@ export interface FraudResult {
   reasoning: string;
 }
 
-export interface StrategyResult {
-  suggestion: string;
-  confidence: number;
-  reasoning: string;
-}
-
 export interface AnalysisResult {
   callId: string;
   transcript: TranscriptLine[];
@@ -69,7 +62,7 @@ export interface AnalysisResult {
   category: CategoryResult;
   risk: RiskResult;
   fraud: FraudResult;
-  strategy: StrategyResult;
+  latencyMs: number;
 }
 
 export interface StepThought {
@@ -82,6 +75,5 @@ export interface InspectionResult {
   category: string;
   confidence: number;
   riskLevel: RiskLevel;
-  strategy: string;
   summary: string;
 }

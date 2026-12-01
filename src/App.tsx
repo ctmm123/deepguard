@@ -112,6 +112,7 @@ export default function App() {
           callId={result?.callId || ""}
           categoryLabel={result?.category.label || ""}
           fraudProbability={result?.fraud.probability || 0}
+          latencyMs={result?.latencyMs || 0}
           onViewResult={() => setShowModal(true)}
         />
       )}

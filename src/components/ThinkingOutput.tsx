@@ -6,7 +6,6 @@ import ContentCard, {
   TranscriptContent,
   DataContent,
   ReasoningContent,
-  StrategyContent,
 } from "./ContentCard";
 import { StepOutput } from "../hooks/useAnalysis";
 import { AnalysisResult, AppStatus, RiskLevel } from "../types";
@@ -107,7 +106,7 @@ function StepContent({
     case AppStatus.DATA: {
       const items = content.split("\n");
       return (
-        <ContentCard type="data" label="Multi-Dimensional Analysis">
+        <ContentCard type="data" label="Number Behavior Signals">
           <DataContent items={items} />
         </ContentCard>
       );
@@ -119,7 +118,7 @@ function StepContent({
         return "danger";
       };
       return (
-        <ContentCard type="reasoning" label="Entity Categorization">
+        <ContentCard type="reasoning" label="Semantic Category Model">
           <ReasoningContent 
             text={content} 
             probability={result.category.confidence} 
@@ -136,7 +135,7 @@ function StepContent({
         return "danger";
       };
       return (
-        <ContentCard type="reasoning" label="Heuristic Risk Assessment">
+        <ContentCard type="reasoning" label="Risk Assessment Model">
           <ReasoningContent 
             text={content} 
             probability={result.risk.confidence} 
@@ -148,32 +147,15 @@ function StepContent({
     }
     case AppStatus.FRAUD:
       return (
-        <ContentCard type="reasoning" label="Fraud Probability Vector">
+        <ContentCard type="reasoning" label="Fraud Detection Model">
           <ReasoningContent 
             text={content} 
             probability={result.fraud.probability} 
             labelType="probability"
           />
-        </ContentCard>
-      );
-    case AppStatus.STRATEGY:
-      return (
-        <ContentCard type="strategy" label="Final Resolution Strategy">
-          <div className="space-y-4">
-            <StrategyContent text={content} />
-            <div className="flex items-center gap-3 pt-2 border-t border-white/5">
-              <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: `${result.strategy.confidence}%` }}
-                  transition={{ duration: 1.5 }}
-                  className="h-full bg-secondary"
-                />
-              </div>
-              <span className="text-[10px] font-mono font-bold text-secondary">
-                CONFIDENCE: {result.strategy.confidence}%
-              </span>
-            </div>
+          <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5 text-[10px] font-mono">
+            <span className="text-textMuted uppercase tracking-widest">质检延迟（不含 ASR 转写）</span>
+            <span className="text-success font-bold">{result.latencyMs} ms</span>
           </div>
         </ContentCard>
       );

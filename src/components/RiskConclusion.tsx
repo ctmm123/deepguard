@@ -8,6 +8,7 @@ interface RiskConclusionProps {
   callId: string;
   categoryLabel: string;
   fraudProbability: number;
+  latencyMs: number;
   onViewResult: () => void;
 }
 
@@ -22,6 +23,7 @@ export default function RiskConclusion({
   callId,
   categoryLabel,
   fraudProbability,
+  latencyMs,
   onViewResult,
 }: RiskConclusionProps) {
   if (!riskLevel) return null;
@@ -82,6 +84,11 @@ export default function RiskConclusion({
                 />
               </svg>
             </div>
+          </div>
+          <div className="w-[1px] h-6 bg-white/10" />
+          <div className="flex flex-col">
+            <span className="text-textMuted uppercase opacity-40">质检延迟 · 不含 ASR</span>
+            <span className="text-success font-bold">{latencyMs} ms</span>
           </div>
         </div>
       </div>

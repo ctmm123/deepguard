@@ -3,7 +3,7 @@ import React from "react";
 import { motion } from "motion/react";
 import { TranscriptLine } from "../types";
 
-type ContentCardType = "asr" | "data" | "reasoning" | "strategy";
+type ContentCardType = "asr" | "data" | "reasoning";
 
 interface ContentCardProps {
   type: ContentCardType;
@@ -15,7 +15,6 @@ const colors: Record<ContentCardType, { border: string; text: string; bg: string
   asr: { border: "border-primary", text: "text-primary", bg: "bg-primary/5" },
   data: { border: "border-warning", text: "text-warning", bg: "bg-warning/5" },
   reasoning: { border: "border-success", text: "text-success", bg: "bg-success/5" },
-  strategy: { border: "border-secondary", text: "text-secondary", bg: "bg-secondary/5" },
 };
 
 export default function ContentCard({ type, label, children }: ContentCardProps) {
@@ -137,10 +136,3 @@ export function ReasoningContent({
   );
 }
 
-export function StrategyContent({ text }: { text: string }) {
-  return (
-    <div className="text-xs text-secondary font-bold font-sans">
-      {text}
-    </div>
-  );
-}

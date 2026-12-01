@@ -1,8 +1,8 @@
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import React from "react";
+import { motion } from "motion/react";
 import { AnalysisResult, RiskLevel } from "../types";
-import { X, ShieldCheck, ShieldAlert, ShieldX, Info } from "lucide-react";
+import { X, ShieldCheck, ShieldAlert, ShieldX, Info, Zap, Lock } from "lucide-react";
 
 interface ResultModalProps {
   result: AnalysisResult;
@@ -16,17 +16,8 @@ const riskStyles = {
 };
 
 export default function ResultModal({ result, onClose }: ResultModalProps) {
-  const [toast, setToast] = useState<string | null>(null);
   const style = riskStyles[result.risk.level];
   const Icon = style.icon;
-
-  const handleAction = (message: string) => {
-    setToast(message);
-    setTimeout(() => {
-      setToast(null);
-      onClose();
-    }, 1500);
-  };
 
   return (
     <motion.div
@@ -159,52 +150,44 @@ export default function ResultModal({ result, onClose }: ResultModalProps) {
 
           <div className="p-6 bg-background/50 rounded-xl border border-white/5 flex-1 flex flex-col">
              <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] uppercase text-white/80 tracking-widest">智能处置策略</span>
-                <div className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${result.strategy.confidence > 80 ? 'bg-success text-background' : 'bg-warning text-background'}`}>
-                   {result.strategy.confidence > 80 ? 'AUTO ENFORCED' : 'MANUAL REVIEW REQ'}
+                <span className="text-[10px] uppercase text-white/80 tracking-widest">最终风险分析结论</span>
+                <div className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-primary/20 text-primary">
+                   涉诈概率 {result.fraud.probability}%
                 </div>
              </div>
-             <p className="text-sm text-white/80 leading-relaxed italic mb-8">
-                "{result.strategy.reasoning}"
+             <p className="text-sm text-white/80 leading-relaxed italic mb-6">
+                "{result.fraud.reasoning}"
              </p>
-             
-             <div className="grid grid-cols-3 gap-3 mt-auto">
-                <button 
-                  onClick={() => handleAction("操作成功：已忽略此分析报告")}
-                  className="px-4 py-2.5 border border-white/10 rounded-lg text-[14px] font-bold uppercase tracking-widest hover:bg-white/5 transition-all"
-                >
-                   忽略
-                </button>
-                <button 
-                  onClick={() => handleAction("操作成功：该号码已加入风险黑名单")}
-                  className="px-4 py-2.5 border border-danger/30 bg-danger/10 text-danger rounded-lg text-[14px] font-bold uppercase tracking-widest hover:bg-danger/20 transition-all"
-                >
-                   黑名单
-                </button>
-                <button 
-                  onClick={() => handleAction("操作成功：自动处置策略已确认执行")}
-                  className="px-4 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white rounded-xl text-[14px] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-[0_0_20px_rgba(14,165,233,0.35)] cursor-pointer"
-                >
-                   确认策略
-                </button>
+
+             <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="flex items-center gap-2.5 px-3 py-2.5 bg-background/60 border border-white/5 rounded-lg">
+                   <Zap size={14} className="text-success shrink-0" />
+                   <div className="flex flex-col">
+                      <span className="text-[9px] text-textMuted uppercase tracking-widest">质检延迟（不含 ASR）</span>
+                      <span className="text-xs font-mono font-bold text-success">{result.latencyMs} ms</span>
+                   </div>
+                </div>
+                <div className="flex items-center gap-2.5 px-3 py-2.5 bg-background/60 border border-white/5 rounded-lg">
+                   <Lock size={14} className="text-primary shrink-0" />
+                   <div className="flex flex-col">
+                      <span className="text-[9px] text-textMuted uppercase tracking-widest">部署方式</span>
+                      <span className="text-xs font-bold text-primary">私有化 · 数据不出域</span>
+                   </div>
+                </div>
              </div>
+
+             <p className="text-[10px] text-textMuted leading-relaxed mb-5">
+                DeepGuard 只输出最终风险分析结果，不执行拦截、提醒等处理动作；后续处理由业务系统自行决定。本页面为模拟演示。
+             </p>
+
+             <button 
+               onClick={onClose}
+               className="mt-auto px-4 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white rounded-xl text-[14px] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-[0_0_20px_rgba(14,165,233,0.35)] cursor-pointer"
+             >
+                关闭报告
+             </button>
           </div>
         </div>
-
-        {/* 自定义微光 Toast */}
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              className="absolute top-8 left-1/2 -translate-x-1/2 z-[110] px-6 py-3 bg-[#0c1527]/95 backdrop-blur-md border border-[#38bdf8]/30 text-[#dde6ff] rounded-xl text-xs font-bold tracking-wider shadow-[0_0_30px_rgba(56,189,248,0.25)] flex items-center gap-2.5"
-            >
-              <div className="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse" />
-              {toast}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.div>
     </motion.div>
   );

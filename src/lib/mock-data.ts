@@ -6,8 +6,7 @@ export const stepThoughts: StepThought[] = [
   { phase: AppStatus.DATA, thought: "转写完了，我再查查这个号码的背景..." },
   { phase: AppStatus.CATEGORY, thought: "数据拿到了，让我判断下这通电话的性质..." },
   { phase: AppStatus.RISK, thought: "性质清楚了，看看风险程度..." },
-  { phase: AppStatus.FRAUD, thought: "风险看完了，再查下涉诈概率..." },
-  { phase: AppStatus.STRATEGY, thought: "都分析完了，我来定个处理方案..." },
+  { phase: AppStatus.FRAUD, thought: "风险看完了，再算下涉诈概率..." },
 ];
 
 export const mockHighRisk: AnalysisResult = {
@@ -28,7 +27,7 @@ export const mockHighRisk: AnalysisResult = {
   category: {
     label: "贷款诈骗",
     confidence: 92,
-    reasoning: "通话提到\"银行\"\"贷款利率\"\"银行卡号验证\"，结合呼叫模式——单次突发呼叫、非工作时间，判定为贷款诈骗类通话。",
+    reasoning: "语义模型理解到主叫冒充银行信贷人员，以\"贷款利率调整\"为由引导对方提供银行卡号；结合单次突发呼叫、非工作时间等号码行为，判定为贷款诈骗类通话。",
   },
   risk: {
     level: RiskLevel.HIGH,
@@ -37,13 +36,9 @@ export const mockHighRisk: AnalysisResult = {
   },
   fraud: {
     probability: 89,
-    reasoning: "特征匹配：冒充银行工作人员 + 索要敏感信息 + 单次突发呼叫，涉诈概率 89%。",
+    reasoning: "涉诈判定模型综合语义意图与号码行为：冒充银行工作人员、诱导提供敏感信息、单次突发呼叫，输出涉诈概率 89%。",
   },
-  strategy: {
-    suggestion: "自动拦截并标记",
-    confidence: 89,
-    reasoning: "涉诈概率 89% > 阈值 80%，建议自动拦截并标记，同时向被叫发送防诈提醒通知。",
-  },
+  latencyMs: 86,
 };
 
 export const mockMediumRisk: AnalysisResult = {
@@ -63,7 +58,7 @@ export const mockMediumRisk: AnalysisResult = {
   category: {
     label: "催收类",
     confidence: 78,
-    reasoning: "通话涉及\"尾款\"\"转账\"，但双方有称呼互动，更偏向催收类通话。",
+    reasoning: "语义模型识别出双方在讨论项目尾款与转账安排，且彼此有明确称呼与身份认知，判定为催收类通话。",
   },
   risk: {
     level: RiskLevel.MEDIUM,
@@ -74,11 +69,7 @@ export const mockMediumRisk: AnalysisResult = {
     probability: 32,
     reasoning: "双方有明确身份认知，无威胁或欺诈话术，涉诈概率较低。",
   },
-  strategy: {
-    suggestion: "人工复核",
-    confidence: 65,
-    reasoning: "风险中等且置信度未达阈值，建议人工复核确认。",
-  },
+  latencyMs: 74,
 };
 
 export const mockLowRisk: AnalysisResult = {
@@ -109,11 +100,7 @@ export const mockLowRisk: AnalysisResult = {
     probability: 2,
     reasoning: "完全无涉诈特征。",
   },
-  strategy: {
-    suggestion: "放行",
-    confidence: 98,
-    reasoning: "无风险，正常放行。",
-  },
+  latencyMs: 63,
 };
 
 export const mockResults: Record<RiskLevel, AnalysisResult> = {

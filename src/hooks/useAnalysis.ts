@@ -126,10 +126,11 @@ function getContentForPhase(phase: AppStatus, result: AnalysisResult): string {
         .join("\n");
     case AppStatus.DATA:
       return [
-        `号码接入平台 ${result.multiDimensionData.platformDuration} 天，${result.multiDimensionData.platformDuration > 100 ? "非新号" : "新号"}`,
-        `企业在网 ${result.multiDimensionData.enterpriseDuration} 年，风险权重较低`,
-        `异地呼叫占比 ${result.multiDimensionData.crossRegionCallRatio}%，${result.multiDimensionData.crossRegionCallRatio > 30 ? "指标异常" : "指标正常"}`,
+        `号码接入平台 ${result.multiDimensionData.platformDuration} 天`,
+        `企业在网 ${result.multiDimensionData.enterpriseDuration} 年`,
+        `异地呼叫占比 ${result.multiDimensionData.crossRegionCallRatio}%`,
         `呼叫离散度：${result.multiDimensionData.callDiscreteness}`,
+        `以上号码行为特征交由行为分析模型理解，不做规则打分`,
       ].join("\n");
     case AppStatus.CATEGORY:
       return result.category.reasoning;
@@ -137,8 +138,6 @@ function getContentForPhase(phase: AppStatus, result: AnalysisResult): string {
       return result.risk.reasoning;
     case AppStatus.FRAUD:
       return result.fraud.reasoning;
-    case AppStatus.STRATEGY:
-      return result.strategy.reasoning;
     default:
       return "";
   }
