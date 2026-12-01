@@ -2,6 +2,7 @@
 <html lang="zh-CN" data-brand-name="DeepGuard">
 <head>
   <meta charset="utf-8">
+  <script>document.documentElement.classList.add('js');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fc">
   <meta name="description" content="面向语音呼叫场景的 AI 风控智能体。全链路 AI 模型、私有化部署、毫秒级质检（不含语音转写），只输出最终风险分析结果，数据不出域。">
@@ -246,6 +247,75 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+
+    /* ===== 动效层（方案 A · 克制信号流）===== */
+    :root {
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+      --t-press: 140ms;
+      --t-hover: 180ms;
+      --t-reveal: 800ms;
+      --stagger-line: 90ms;
+      --stagger-item: 70ms;
+    }
+
+    /* 控件反馈：按下轻微回弹、hover 提升对比、链接下划线渐显 */
+    .button { transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, border-color var(--t-hover) ease, box-shadow var(--t-hover) ease; }
+    .button:active { transform: scale(.97); }
+    .mini-link, .decision-strip a, .footer-links a, .desktop-nav a { transition: color var(--t-hover) ease; }
+    .case-button { transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, border-color var(--t-hover) ease, box-shadow var(--t-hover) ease; }
+    .case-button:active { transform: scale(.98); }
+    @media (hover: hover) and (pointer: fine) {
+      .capability-card, .scenario-card { transition: transform var(--t-hover) var(--ease-out), box-shadow var(--t-hover) ease; }
+      .quick-nav a { transition: background-color var(--t-hover) ease; }
+      .quick-nav a .arrow { transition: transform var(--t-hover) var(--ease-out); }
+      .quick-nav a:hover .arrow { transform: translate(2px, -2px); }
+    }
+
+    /* 招牌动效 + 进场：全部隐藏态仅在 html.js 且未开启减弱动效时生效 */
+    @media (prefers-reduced-motion: no-preference) {
+      /* 首屏加载序列（1.2s 内结束，首帧即可读） */
+      .js .hero-copy [data-load] { opacity: 0; transform: translateY(14px); animation: dg-rise 620ms var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
+
+      /* 波形被"采集"：路径自左向右画出 */
+      .js .waveform .wave-path { stroke-dasharray: 2600; stroke-dashoffset: 2600; animation: dg-draw 1000ms var(--ease-expo) 200ms forwards; }
+      /* 一道扫描光带横扫波形一次，呼应"质检" */
+      .js .signal-window .scan-sweep { opacity: 0; animation: dg-sweep 1200ms var(--ease-in-out) 300ms forwards; }
+      /* 三行证据依次点亮 */
+      .js .signal-window .evidence-row { opacity: 0; transform: translateY(12px); animation: dg-rise 520ms var(--ease-out) forwards; animation-delay: calc(720ms + var(--i, 0) * var(--stagger-line)); }
+      .js .signal-window .decision-strip { opacity: 0; transform: translateY(10px); animation: dg-rise 520ms var(--ease-out) 1040ms forwards; }
+      /* 波形收敛后的极缓呼吸漂移（幅度 < 4%） */
+      .js .waveform { animation: dg-breathe 9s ease-in-out 1600ms infinite; }
+
+      /* 滚动进场：按区块编排，触发一次 */
+      .js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity var(--t-reveal) var(--ease-out), transform 900ms var(--ease-expo); transition-delay: calc(var(--i, 0) * var(--stagger-item)); }
+      .js [data-reveal].is-in { opacity: 1; transform: none; }
+      .js [data-reveal="left"] { transform: translateX(-24px); }
+      .js [data-reveal="right"] { transform: translateX(24px); }
+      .js [data-reveal="left"].is-in, .js [data-reveal="right"].is-in { transform: none; }
+
+      /* 流程信号线：随滚动向下填充，节点点亮 */
+      .js .workflow-list { position: relative; }
+      .js .workflow-list::before { content: ""; position: absolute; left: 7px; top: var(--flow-top, 32px); height: var(--flow-span, 0px); width: 2px; background: #dce3f0; border-radius: 2px; z-index: 0; }
+      .js .workflow-list::after { content: ""; position: absolute; left: 7px; top: var(--flow-top, 32px); height: var(--flow-span, 0px); width: 2px; background: linear-gradient(180deg, var(--brand), var(--brand-dark)); border-radius: 2px; transform-origin: top; transform: scaleY(var(--flow-p, 0)); will-change: transform; z-index: 0; }
+      .js .workflow-item { position: relative; }
+      .js .workflow-item::before { padding-left: 26px; }
+      .js .workflow-item::after { content: ""; position: absolute; left: 2px; top: 26px; width: 12px; height: 12px; border-radius: 50%; background: #dce3f0; border: 2px solid var(--canvas); box-sizing: border-box; transition: background-color 200ms ease, transform 200ms var(--ease-out); z-index: 1; }
+      .js .workflow-item.is-lit::after { background: var(--brand); transform: scale(1.15); box-shadow: 0 0 0 4px rgba(74,108,247,.12); }
+
+      /* AI 报表：气泡逐条到达 + 指标一次性 count-up 的入场 */
+      .js .ai-report-bubble[data-reveal] { transform: translateY(14px); }
+      .js .ai-report-metric[data-reveal] { transform: translateY(16px); }
+
+      /* 案例切换：转写行错峰淡入 */
+      .js .case-view:not([hidden]) .transcript-line { animation: dg-rise 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+    }
+
+    @keyframes dg-rise { to { opacity: 1; transform: none; } }
+    @keyframes dg-draw { to { stroke-dashoffset: 0; } }
+    @keyframes dg-sweep { 0% { opacity: 0; transform: translateX(-30%); } 15% { opacity: .9; } 85% { opacity: .9; } 100% { opacity: 0; transform: translateX(100%); } }
+    @keyframes dg-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5%); } }
   </style>
 </head>
 <body>
@@ -279,14 +349,14 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <span class="hero-marker">全链路 AI 语音风控 · 数据不出域</span>
-          <h1 id="hero-title">深度感知，<br><em>守护每一通通话。</em></h1>
-          <p class="hero-lead">让通话风险，有迹可循。DeepGuard 用全链路 AI 模型理解通话语义与号码行为，不依赖规则和关键词；整套系统私有化部署、数据不出域，毫秒级输出质检结论（不含语音转写时间）。</p>
-          <div class="hero-actions">
+          <span class="hero-marker" data-load style="--d:60ms">全链路 AI 语音风控 · 数据不出域</span>
+          <h1 id="hero-title" data-load style="--d:140ms">深度感知，<br><em>守护每一通通话。</em></h1>
+          <p class="hero-lead" data-load style="--d:360ms">让通话风险，有迹可循。DeepGuard 用全链路 AI 模型理解通话语义与号码行为，不依赖规则和关键词；整套系统私有化部署、数据不出域，毫秒级输出质检结论（不含语音转写时间）。</p>
+          <div class="hero-actions" data-load style="--d:460ms">
             <a class="button button-primary" href="#live-demo">开始体验 <span class="arrow" aria-hidden="true">→</span></a>
             <a class="button button-outline" href="#capabilities">了解产品能力</a>
           </div>
-          <p class="hero-footnote">页面案例与交互使用模拟数据，仅用于展示分析流程。</p>
+          <p class="hero-footnote" data-load style="--d:540ms">页面案例与交互使用模拟数据，仅用于展示分析流程。</p>
         </div>
         <div class="hero-art" aria-label="风险分析流程示意图">
           <div class="signal-window">
@@ -302,13 +372,15 @@
               <svg class="waveform" viewBox="0 0 470 117" role="img" aria-label="通话波形示意">
                 <defs>
                   <linearGradient id="wave" x1="0" x2="1"><stop stop-color="#b4c4ff"/><stop offset=".5" stop-color="#4a6cf7"/><stop offset="1" stop-color="#b4c4ff"/></linearGradient>
+                  <linearGradient id="scan" x1="0" x2="1"><stop stop-color="#4a6cf7" stop-opacity="0"/><stop offset=".5" stop-color="#4a6cf7" stop-opacity=".55"/><stop offset="1" stop-color="#4a6cf7" stop-opacity="0"/></linearGradient>
                 </defs>
                 <path d="M0 59H470" stroke="#e1e7f4" stroke-dasharray="4 5"/>
-                <path d="M6 59L19 59 25 47 31 74 37 52 44 59 55 59 62 35 68 79 75 52 83 59 93 59 100 42 106 72 112 48 120 59 130 59 138 23 144 92 151 41 158 74 164 59 178 59 184 32 191 83 199 51 205 59 218 59 226 43 232 76 238 50 246 59 259 59 266 31 273 86 279 49 286 59 299 59 307 41 314 70 320 51 327 59 340 59 348 24 354 92 362 42 368 75 375 59 388 59 395 40 402 77 410 52 418 59 432 59 439 48 445 69 452 56 464 59" fill="none" stroke="url(#wave)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="wave-path" d="M6 59L19 59 25 47 31 74 37 52 44 59 55 59 62 35 68 79 75 52 83 59 93 59 100 42 106 72 112 48 120 59 130 59 138 23 144 92 151 41 158 74 164 59 178 59 184 32 191 83 199 51 205 59 218 59 226 43 232 76 238 50 246 59 259 59 266 31 273 86 279 49 286 59 299 59 307 41 314 70 320 51 327 59 340 59 348 24 354 92 362 42 368 75 375 59 388 59 395 40 402 77 410 52 418 59 432 59 439 48 445 69 452 56 464 59" fill="none" stroke="url(#wave)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect class="scan-sweep" x="0" y="0" width="150" height="117" fill="url(#scan)"/>
               </svg>
-              <div class="evidence-row"><span class="step-dot">1</span><span class="step-name">语音转写</span><span class="step-value">还原通话上下文</span></div>
-              <div class="evidence-row"><span class="step-dot">2</span><span class="step-name">模型分析</span><span class="step-value">垂直领域 AI 模型链</span></div>
-              <div class="evidence-row"><span class="step-dot">3</span><span class="step-name">风险结论</span><span class="step-value">只输出最终分析结果</span></div>
+              <div class="evidence-row" style="--i:0"><span class="step-dot">1</span><span class="step-name">语音转写</span><span class="step-value">还原通话上下文</span></div>
+              <div class="evidence-row" style="--i:1"><span class="step-dot">2</span><span class="step-name">模型分析</span><span class="step-value">垂直领域 AI 模型链</span></div>
+              <div class="evidence-row" style="--i:2"><span class="step-dot">3</span><span class="step-name">风险结论</span><span class="step-value">只输出最终分析结果</span></div>
               <div class="decision-strip"><strong>毫秒级质检 · 数据不出域</strong><a href="#workflow">查看示意流程 ↗</a></div>
             </div>
           </div>
@@ -317,7 +389,7 @@
       </div>
     </section>
     <div class="quick-nav wrap" aria-label="页面导览">
-      <div class="quick-nav-inner">
+      <div class="quick-nav-inner" data-reveal>
         <a href="#capabilities"><span><strong>产品能力</strong><small>看见核心价值</small></span><span class="arrow" aria-hidden="true">↗</span></a>
         <a href="#workflow"><span><strong>分析流程</strong><small>理解判断路径</small></span><span class="arrow" aria-hidden="true">↗</span></a>
         <a href="#live-demo"><span><strong>在线体验</strong><small>在官网页面中操作</small></span><span class="arrow" aria-hidden="true">↗</span></a>
@@ -327,40 +399,40 @@
     <section id="capabilities" class="section capabilities" aria-labelledby="capabilities-title">
       <div class="wrap">
         <div class="section-head">
-          <div><span class="eyebrow">Capabilities / 产品能力</span><h2 id="capabilities-title" class="section-title">全链路 AI，让风险判断更懂通话</h2></div>
-          <p class="section-copy">去掉规则与关键词匹配，由多个自研与开源垂直领域模型完成全部分析；只输出最终风险分析结果，不与现有业务处理耦合。</p>
+          <div data-reveal><span class="eyebrow">Capabilities / 产品能力</span><h2 id="capabilities-title" class="section-title">全链路 AI，让风险判断更懂通话</h2></div>
+          <p class="section-copy" data-reveal style="--i:1">去掉规则与关键词匹配，由多个自研与开源垂直领域模型完成全部分析；只输出最终风险分析结果，不与现有业务处理耦合。</p>
         </div>
         <div class="capability-grid">
-          <article class="capability-card"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6"/><path d="M8 6v12"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 9v6"/></svg></span><h3>全链路 AI 模型</h3><p>从语义理解到风险判定全部由 AI 模型完成，不使用规则和关键词模式，读懂话术背后的真实意图。</p><a class="mini-link" href="#workflow">查看分析流程 <span aria-hidden="true">→</span></a></article>
-          <article class="capability-card"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/><path d="M12 10v3"/><circle cx="12" cy="9.5" r="1.5"/></svg></span><h3>私有化部署 · 数据不出域</h3><p>依靠多个自研 + 开源垂直领域模型，在客户环境内完成整套推理，通话数据全程不出域。</p><a class="mini-link" href="#workflow">查看分析流程 <span aria-hidden="true">→</span></a></article>
-          <article class="capability-card"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg></span><h3>毫秒级质检</h3><p>全链路 AI 分析仍保持毫秒级质检延迟（不含 ASR 语音转写时间），快速给出最终风险结论。</p><a class="mini-link" href="#experience">查看示例结果 <span aria-hidden="true">→</span></a></article>
+          <article class="capability-card" data-reveal style="--i:0"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6"/><path d="M8 6v12"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 9v6"/></svg></span><h3>全链路 AI 模型</h3><p>从语义理解到风险判定全部由 AI 模型完成，不使用规则和关键词模式，读懂话术背后的真实意图。</p><a class="mini-link" href="#workflow">查看分析流程 <span aria-hidden="true">→</span></a></article>
+          <article class="capability-card" data-reveal style="--i:1"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/><path d="M12 10v3"/><circle cx="12" cy="9.5" r="1.5"/></svg></span><h3>私有化部署 · 数据不出域</h3><p>依靠多个自研 + 开源垂直领域模型，在客户环境内完成整套推理，通话数据全程不出域。</p><a class="mini-link" href="#workflow">查看分析流程 <span aria-hidden="true">→</span></a></article>
+          <article class="capability-card" data-reveal style="--i:2"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg></span><h3>毫秒级质检</h3><p>全链路 AI 分析仍保持毫秒级质检延迟（不含 ASR 语音转写时间），快速给出最终风险结论。</p><a class="mini-link" href="#experience">查看示例结果 <span aria-hidden="true">→</span></a></article>
         </div>
       </div>
     </section>
     <section id="workflow" class="section workflow" aria-labelledby="workflow-title">
       <div class="wrap workflow-layout">
-        <div class="workflow-intro">
+        <div class="workflow-intro" data-reveal>
           <span class="eyebrow">Workflow / 分析流程</span>
           <h2 id="workflow-title" class="section-title">从通话输入，到最终风险结论</h2>
           <p class="section-copy">DeepGuard 只负责风险分析这一段：不内置处理动作，结论交回业务系统，避免与现有业务流程耦合。</p>
           <a class="button button-outline" href="#experience">查看案例演示 <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <div class="workflow-list">
-          <div class="workflow-item"><div><h3>接入通话材料</h3><p>使用通话标识进入分析流程；实际接入方式以部署版本为准。</p></div></div>
-          <div class="workflow-item"><div><h3>ASR 语音转写</h3><p>还原双方对话与时间顺序，为模型分析提供完整上下文；转写时间不计入质检延迟。</p></div></div>
-          <div class="workflow-item"><div><h3>垂直模型链分析</h3><p>多个自研与开源垂直领域模型依次完成类目识别、风险评估与涉诈判定，全程无规则和关键词匹配，毫秒级完成。</p></div></div>
-          <div class="workflow-item"><div><h3>输出最终风险结论</h3><p>只输出风险等级、置信度与判断依据；拦截、提醒等处理动作由业务系统自行决定。</p></div></div>
+          <div class="workflow-item" data-flow-step><div><h3>接入通话材料</h3><p>使用通话标识进入分析流程；实际接入方式以部署版本为准。</p></div></div>
+          <div class="workflow-item" data-flow-step><div><h3>ASR 语音转写</h3><p>还原双方对话与时间顺序，为模型分析提供完整上下文；转写时间不计入质检延迟。</p></div></div>
+          <div class="workflow-item" data-flow-step><div><h3>垂直模型链分析</h3><p>多个自研与开源垂直领域模型依次完成类目识别、风险评估与涉诈判定，全程无规则和关键词匹配，毫秒级完成。</p></div></div>
+          <div class="workflow-item" data-flow-step><div><h3>输出最终风险结论</h3><p>只输出风险等级、置信度与判断依据；拦截、提醒等处理动作由业务系统自行决定。</p></div></div>
         </div>
       </div>
     </section>
     <section id="ai-reports" class="section ai-reports" aria-labelledby="ai-reports-title">
       <div class="wrap">
         <div class="section-head">
-          <div><span class="eyebrow">Voice Ops / AI 报表</span><h2 id="ai-reports-title" class="section-title">让语音业务数据，开口就能问</h2></div>
-          <p class="section-copy">用自然语言查看收入、话务量和接通率等指标；日报与异常提醒把需要关注的信息主动送到团队面前。</p>
+          <div data-reveal><span class="eyebrow">Voice Ops / AI 报表</span><h2 id="ai-reports-title" class="section-title">让语音业务数据，开口就能问</h2></div>
+          <p class="section-copy" data-reveal style="--i:1">用自然语言查看收入、话务量和接通率等指标；日报与异常提醒把需要关注的信息主动送到团队面前。</p>
         </div>
         <div class="ai-report-layout">
-          <div class="ai-report-copy">
+          <div class="ai-report-copy" data-reveal="left">
             <div class="ai-report-feature-grid">
               <article class="ai-report-feature"><span class="ai-report-feature-icon" aria-hidden="true">01</span><div><h3>自然语言查数</h3><p>按客户或区域询问收入、话务量、接通率等业务指标。</p></div></article>
               <article class="ai-report-feature"><span class="ai-report-feature-icon" aria-hidden="true">02</span><div><h3>日报自动推送</h3><p>将每日业务概览推送到指定的钉钉会话。</p></div></article>
@@ -368,19 +440,19 @@
               <article class="ai-report-feature"><span class="ai-report-feature-icon" aria-hidden="true">04</span><div><h3>按身份查看数据</h3><p>根据用户身份与授权范围呈现对应的业务数据。</p></div></article>
             </div>
           </div>
-          <figure class="ai-report-preview" aria-label="AI 报表查询界面示意，所有数据均为虚构">
+          <figure class="ai-report-preview" data-reveal="right" aria-label="AI 报表查询界面示意，所有数据均为虚构">
             <div class="ai-report-preview-top">
               <div class="ai-report-preview-title"><span class="ai-report-avatar" aria-hidden="true">AI</span>语音业务助手</div>
               <span class="ai-report-sample">界面示意 · 虚构数据</span>
             </div>
             <div class="ai-report-conversation">
-              <div class="ai-report-bubble ai-report-user">帮我看一下今天华东区域的接通率和话务量。</div>
-              <div class="ai-report-bubble ai-report-assistant"><span class="ai-report-avatar" aria-hidden="true">AI</span><div><strong>已生成查询结果（示意）</strong>可按区域查看业务指标，并结合日报了解变化趋势。</div></div>
+              <div class="ai-report-bubble ai-report-user" data-reveal style="--i:1">帮我看一下今天华东区域的接通率和话务量。</div>
+              <div class="ai-report-bubble ai-report-assistant" data-reveal style="--i:3"><span class="ai-report-avatar" aria-hidden="true">AI</span><div><strong>已生成查询结果（示意）</strong>可按区域查看业务指标，并结合日报了解变化趋势。</div></div>
             </div>
             <div class="ai-report-metrics" aria-label="示例报表指标">
-              <div class="ai-report-metric"><span>今日话务量</span><strong>示意数据</strong><small>区域维度</small></div>
-              <div class="ai-report-metric"><span>接通率</span><strong>示意数据</strong><small>当日概览</small></div>
-              <div class="ai-report-metric"><span>收入变化</span><strong>示意数据</strong><small>对比昨日</small></div>
+              <div class="ai-report-metric" data-reveal style="--i:4"><span>今日话务量</span><strong>示意数据</strong><small>区域维度</small></div>
+              <div class="ai-report-metric" data-reveal style="--i:5"><span>接通率</span><strong>示意数据</strong><small>当日概览</small></div>
+              <div class="ai-report-metric" data-reveal style="--i:6"><span>收入变化</span><strong>示意数据</strong><small>对比昨日</small></div>
             </div>
             <div class="ai-report-alert"><span class="ai-report-alert-icon" aria-hidden="true">!</span><div class="ai-report-alert-copy"><strong>异常提醒规则示意</strong><small>指标达到约定条件时，提示相关负责人关注。</small></div><span class="ai-report-alert-label">规则示意</span></div>
             <figcaption class="ai-report-caption">这是产品能力的界面示意，不连接钉钉或真实语音业务数据；正式使用需完成实际系统接入。</figcaption>
@@ -392,13 +464,13 @@
       <div class="wrap">
         <span class="eyebrow">Interactive demo / 在线体验</span>
         <div class="section-head">
-          <div>
+          <div data-reveal>
             <h2 id="live-demo-title" class="section-title">先看案例，再体验分析流程</h2>
             <p class="section-copy">先切换模拟案例，了解通话内容与风险结论；再在下方输入 Call ID，体验分析过程。</p>
           </div>
           <span class="demo-status"><span></span>模拟交互</span>
         </div>
-        <div class="experience-box" id="experience">
+        <div class="experience-box" id="experience" data-reveal>
           <div class="experience-aside">
             <h3>选择模拟场景</h3><p>点击案例，查看转写内容与模型给出的风险结论。</p>
             <button class="case-button active" type="button" data-case-button="safe" aria-pressed="true"><strong>日常业务咨询</strong><small>普通服务通话示例</small></button>
@@ -408,18 +480,18 @@
             <div class="experience-top"><strong>通话内容与分析线索</strong><span>示意结果 · 非真实检测</span></div>
             <div class="case-view" data-case-view="safe">
               <div class="transcript">
-                <div class="transcript-line"><time>00:04</time><span class="speaker">主叫</span><p>您好，我想了解一下套餐变更的办理方式。</p></div>
-                <div class="transcript-line"><time>00:11</time><span class="speaker">被叫</span><p>可以通过官方应用查看可选套餐，也可以到营业厅办理。</p></div>
-                <div class="transcript-line"><time>00:19</time><span class="speaker">主叫</span><p>好的，我先在应用里确认一下，谢谢。</p></div>
+                <div class="transcript-line" style="--i:0"><time>00:04</time><span class="speaker">主叫</span><p>您好，我想了解一下套餐变更的办理方式。</p></div>
+                <div class="transcript-line" style="--i:1"><time>00:11</time><span class="speaker">被叫</span><p>可以通过官方应用查看可选套餐，也可以到营业厅办理。</p></div>
+                <div class="transcript-line" style="--i:2"><time>00:19</time><span class="speaker">主叫</span><p>好的，我先在应用里确认一下，谢谢。</p></div>
               </div>
               <div class="result-row"><span class="result-label">示意线索</span><span class="result-pill">常规业务问答</span><span class="result-pill safe">未见明显高风险话术</span></div>
               <p class="result-summary">模型综合判定为低风险通话，未见明显涉诈意图；后续如何处理由业务系统决定。</p>
             </div>
             <div class="case-view" data-case-view="risk" hidden>
               <div class="transcript">
-                <div class="transcript-line"><time>00:03</time><span class="speaker">主叫</span><p>您好，我是平台客服，您有一笔订单出现异常。</p></div>
-                <div class="transcript-line"><time>00:12</time><span class="speaker">主叫</span><p>请您<mark>提供验证码</mark>，否则账户可能马上被冻结。</p></div>
-                <div class="transcript-line"><time>00:20</time><span class="speaker">被叫</span><p>我先通过官方渠道核实一下。</p></div>
+                <div class="transcript-line" style="--i:0"><time>00:03</time><span class="speaker">主叫</span><p>您好，我是平台客服，您有一笔订单出现异常。</p></div>
+                <div class="transcript-line" style="--i:1"><time>00:12</time><span class="speaker">主叫</span><p>请您<mark>提供验证码</mark>，否则账户可能马上被冻结。</p></div>
+                <div class="transcript-line" style="--i:2"><time>00:20</time><span class="speaker">被叫</span><p>我先通过官方渠道核实一下。</p></div>
               </div>
               <div class="result-row"><span class="result-label">示意线索</span><span class="result-pill danger">索要验证码</span><span class="result-pill danger">制造紧迫感</span><span class="result-pill">身份待核实</span></div>
               <p class="result-summary">模型综合判定为高风险：疑似冒充客服诱导提供验证码；结论供业务系统与复核人员参考，页面示意不构成真实风险判定。</p>
@@ -427,7 +499,7 @@
           </div>
         </div>
         <p class="experience-note">示例文字为虚构内容，仅用于说明信息组织方式。</p>
-        <div class="demo-frame-wrap" id="live-demo-input">
+        <div class="demo-frame-wrap" id="live-demo-input" data-reveal>
           <iframe class="demo-frame" src="./demo/?embed=1" title="DeepGuard 语音风控功能体验" loading="lazy" allowfullscreen></iframe>
         </div>
         <p class="demo-disclaimer">当前体验使用模拟数据，分析结果仅用于展示页面交互，不构成真实风险判断。</p>
@@ -435,12 +507,12 @@
     </section>
     <section id="scenarios" class="section scenarios" aria-labelledby="scenarios-title">
       <div class="wrap">
-        <span class="eyebrow">Scenarios / 应用场景</span>
-        <h2 id="scenarios-title" class="section-title">围绕语音业务的关键时刻</h2>
-        <p class="section-copy">从发现可疑线索，到帮助复核人员理解原因，官网先展示产品最核心的使用场景。</p>
+        <span class="eyebrow" data-reveal>Scenarios / 应用场景</span>
+        <h2 id="scenarios-title" class="section-title" data-reveal style="--i:1">围绕语音业务的关键时刻</h2>
+        <p class="section-copy" data-reveal style="--i:2">从发现可疑线索，到帮助复核人员理解原因，官网先展示产品最核心的使用场景。</p>
         <div class="scenario-grid">
-          <article class="scenario-card"><span class="scenario-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span><div><h3>疑似涉诈话术识别</h3><p>由 AI 模型在完整语境中理解冒充身份、索要敏感信息、制造紧迫感等话术意图，而非匹配关键词。</p></div></article>
-          <article class="scenario-card"><span class="scenario-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/><path d="M4 7v13a2 2 0 0 0 2 2h10"/></svg></span><div><h3>人工复核辅助</h3><p>向复核人员集中呈现转写内容、相关线索与建议，减少在多个界面间反复查找。</p></div></article>
+          <article class="scenario-card" data-reveal="left" style="--i:0"><span class="scenario-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span><div><h3>疑似涉诈话术识别</h3><p>由 AI 模型在完整语境中理解冒充身份、索要敏感信息、制造紧迫感等话术意图，而非匹配关键词。</p></div></article>
+          <article class="scenario-card" data-reveal="right" style="--i:1"><span class="scenario-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/><path d="M4 7v13a2 2 0 0 0 2 2h10"/></svg></span><div><h3>人工复核辅助</h3><p>向复核人员集中呈现转写内容、相关线索与建议，减少在多个界面间反复查找。</p></div></article>
         </div>
       </div>
     </section>
@@ -479,6 +551,73 @@
     document.querySelectorAll('.mobile-nav nav a').forEach(function (link) {
       link.addEventListener('click', function () { link.closest('details').open = false; });
     });
+
+    // ===== 动效层：滚动进场 + 流程信号线（尊重减弱动效偏好）=====
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reveals = document.querySelectorAll('[data-reveal]');
+      if (reduce || !('IntersectionObserver' in window)) {
+        reveals.forEach(function (el) { el.classList.add('is-in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
+          });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.1 });
+        reveals.forEach(function (el) { io.observe(el); });
+      }
+
+      // 流程信号线：随滚动填充，节点依次点亮
+      var list = document.querySelector('.workflow-list');
+      var steps = list ? list.querySelectorAll('[data-flow-step]') : [];
+      if (!list || !steps.length || reduce) {
+        steps.forEach(function (step) { step.classList.add('is-lit'); });
+        if (list) list.style.setProperty('--flow-p', '1');
+        return;
+      }
+      var centers = [];
+      var span = 1;
+      var top = 0;
+      function measure() {
+        var listTop = list.getBoundingClientRect().top + window.scrollY;
+        centers = [];
+        steps.forEach(function (step) {
+          var heading = step.querySelector('h3');
+          var rect = heading.getBoundingClientRect();
+          centers.push(rect.top + window.scrollY + rect.height / 2 - listTop);
+        });
+        top = centers[0];
+        span = Math.max(1, centers[centers.length - 1] - top);
+        list.style.setProperty('--flow-top', top + 'px');
+        list.style.setProperty('--flow-span', span + 'px');
+      }
+      var queued = false;
+      function paint() {
+        queued = false;
+        var anchor = window.scrollY + window.innerHeight * 0.58;
+        var listTop = list.getBoundingClientRect().top + window.scrollY;
+        var progress = Math.min(1, Math.max(0, (anchor - listTop - top) / span));
+        list.style.setProperty('--flow-p', progress.toFixed(4));
+        steps.forEach(function (step, i) {
+          step.classList.toggle('is-lit', anchor >= listTop + centers[i] - 1);
+        });
+      }
+      function onScroll() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+      function onResize() { measure(); onScroll(); }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize);
+      measure();
+      paint();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { measure(); paint(); });
+      }
+    })();
   </script>
 </body>
 </html>
