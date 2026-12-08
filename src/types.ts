@@ -55,8 +55,19 @@ export interface FraudResult {
   reasoning: string;
 }
 
+export type AnalysisInputMode = "audio" | "text";
+
+export interface AnalysisInput {
+  mode: AnalysisInputMode;
+  value: string;
+}
+
 export interface AnalysisResult {
   callId: string;
+  inputMode: AnalysisInputMode;
+  inputLabel: string;
+  audioUrl?: string;
+  transcriptText?: string;
   transcript: TranscriptLine[];
   multiDimensionData: MultiDimensionData;
   category: CategoryResult;

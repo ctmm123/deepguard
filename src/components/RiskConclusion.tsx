@@ -6,6 +6,7 @@ import { ShieldCheck, ShieldAlert, ShieldX } from "lucide-react";
 interface RiskConclusionProps {
   riskLevel: RiskLevel | null;
   callId: string;
+  inputLabel?: string;
   categoryLabel: string;
   fraudProbability: number;
   latencyMs: number;
@@ -21,6 +22,7 @@ const styles = {
 export default function RiskConclusion({
   riskLevel,
   callId,
+  inputLabel,
   categoryLabel,
   fraudProbability,
   latencyMs,
@@ -47,8 +49,8 @@ export default function RiskConclusion({
         
         <div className="hidden md:flex items-center gap-4 text-xs font-mono tracking-tighter">
           <div className="flex flex-col">
-            <span className="text-textMuted uppercase opacity-40">Call ID</span>
-            <span className="text-textSecondary">{callId}</span>
+            <span className="text-textMuted uppercase opacity-40">分析输入</span>
+            <span className="text-textSecondary max-w-[180px] truncate" title={inputLabel || callId}>{inputLabel || callId}</span>
           </div>
           <div className="w-[1px] h-6 bg-white/10" />
           <div className="flex flex-col">

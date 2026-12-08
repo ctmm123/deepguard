@@ -1,7 +1,7 @@
 
 import { useState, useCallback, useRef } from "react";
-import { AppStatus, AnalysisResult, Mood, RiskLevel, StepThought } from "../types";
-import { stepThoughts, mockResults } from "../lib/mock-data";
+import { AnalysisInput, AppStatus, AnalysisResult, Mood, RiskLevel, StepThought } from "../types";
+import { stepThoughts, mockResults, parseTranscriptText, formatInputDisplay } from "../lib/mock-data";
 
 export interface StepOutput {
   phase: AppStatus;
@@ -33,7 +33,7 @@ export function useAnalysis() {
 
   const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-  const startAnalysis = useCallback(async (input: string) => {
+  const startAnalysis = useCallback(async (input: AnalysisInput) => {
     abortRef.current = false;
     setSteps([]);
     setResult(null);
@@ -47,16 +47,18 @@ export function useAnalysis() {
     // Pick a result randomly for demo (or based on input)
     const riskLevel = randomRiskLevels[Math.floor(Math.random() * randomRiskLevels.length)];
     
-    // 智能格式化 Call ID：如果是纯数字，如 1、2，格式化为 ID-0001, ID-0002
-    let formattedCallId = input.trim();
-    if (/^\d+$/.test(formattedCallId)) {
-      formattedCallId = `ID-${formattedCallId.padStart(4, "0")}`;
-    }
-    
     const baseResult = mockResults[riskLevel];
+    const display = formatInputDisplay(input);
+    const pastedTranscript =
+      input.mode === "text" ? parseTranscriptText(input.value) : [];
     const mockResult = {
       ...baseResult,
-      callId: formattedCallId,
+      callId: display.callId,
+      inputMode: input.mode,
+      inputLabel: display.inputLabel,
+      audioUrl: input.mode === "audio" ? input.value.trim() : undefined,
+      transcriptText: input.mode === "text" ? input.value.trim() : undefined,
+      transcript: pastedTranscript.length > 0 ? pastedTranscript : baseResult.transcript,
     };
     
     // Set result early so ContentCards can access data during the loop

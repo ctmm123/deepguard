@@ -1,5 +1,5 @@
 
-import { AnalysisResult, StepThought, AppStatus, RiskLevel } from "../types";
+import { AnalysisInput, AnalysisResult, StepThought, AppStatus, RiskLevel } from "../types";
 
 export const stepThoughts: StepThought[] = [
   { phase: AppStatus.ASR, thought: "嗯，让我听听这段通话..." },
@@ -9,8 +9,58 @@ export const stepThoughts: StepThought[] = [
   { phase: AppStatus.FRAUD, thought: "风险看完了，再算下涉诈概率..." },
 ];
 
+export const sampleInputs: Record<AnalysisInput["mode"], string> = {
+  audio: "https://example.com/call-records/sample-call.wav",
+  text: [
+    "主叫：您好，我是平台客服，您有一笔订单出现异常。",
+    "被叫：什么异常？",
+    "主叫：需要您提供验证码，否则账户马上会被冻结。",
+    "被叫：我先通过官方渠道核实一下。",
+  ].join("\n"),
+};
+
+export function parseTranscriptText(text: string): AnalysisResult["transcript"] {
+  const lines = text.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  if (lines.length === 0) return [];
+
+  const parsed: AnalysisResult["transcript"] = [];
+  let elapsed = 0;
+  for (const line of lines) {
+    const matched = line.match(/^(主叫|被叫|caller|callee|坐席|客户)\s*[:：]\s*(.+)$/i);
+    let role: "caller" | "callee" = parsed.length % 2 === 0 ? "caller" : "callee";
+    let content = line;
+    if (matched) {
+      const speaker = matched[1].toLowerCase();
+      role = speaker === "被叫" || speaker === "callee" || speaker === "客户" ? "callee" : "caller";
+      content = matched[2];
+    }
+    const minutes = Math.floor(elapsed / 60).toString().padStart(2, "0");
+    const seconds = (elapsed % 60).toString().padStart(2, "0");
+    parsed.push({ timestamp: `${minutes}:${seconds}`, role, text: content });
+    elapsed += 7;
+  }
+  return parsed;
+}
+
+export function formatInputDisplay(input: AnalysisInput): { callId: string; inputLabel: string } {
+  const value = input.value.trim();
+  if (!value) {
+    return { callId: "SAMPLE-0000", inputLabel: "示例输入" };
+  }
+  if (input.mode === "audio") {
+    const fileName = value.split(/[?#]/)[0].split("/").filter(Boolean).pop() || "语音文件";
+    const shortName = fileName.length > 24 ? `${fileName.slice(0, 21)}...` : fileName;
+    return { callId: shortName, inputLabel: `语音 · ${shortName}` };
+  }
+  const firstLine = value.split(/\n+/)[0] || value;
+  const shortText = firstLine.length > 20 ? `${firstLine.slice(0, 20)}...` : firstLine;
+  return { callId: shortText, inputLabel: `文本 · ${shortText}` };
+}
+
 export const mockHighRisk: AnalysisResult = {
   callId: "ID-9527-X",
+  inputMode: "audio",
+  inputLabel: "示例语音",
   transcript: [
     { timestamp: "00:02", role: "caller", text: "您好，请问是张先生吗？" },
     { timestamp: "00:04", role: "callee", text: "是的，你是哪位？" },
@@ -43,6 +93,8 @@ export const mockHighRisk: AnalysisResult = {
 
 export const mockMediumRisk: AnalysisResult = {
   callId: "ID-8848-M",
+  inputMode: "audio",
+  inputLabel: "示例语音",
   transcript: [
     { timestamp: "00:01", role: "caller", text: "张总您好，我是小王，那个项目的尾款..." },
     { timestamp: "00:03", role: "callee", text: "哦小王啊，尾款的事情我在处理。" },
@@ -74,6 +126,8 @@ export const mockMediumRisk: AnalysisResult = {
 
 export const mockLowRisk: AnalysisResult = {
   callId: "ID-1024-L",
+  inputMode: "audio",
+  inputLabel: "示例语音",
   transcript: [
     { timestamp: "00:01", role: "caller", text: "妈，我明天回家吃饭。" },
     { timestamp: "00:02", role: "callee", text: "好呀，想吃什么？" },

@@ -18,6 +18,13 @@ const riskStyles = {
 export default function ResultModal({ result, onClose }: ResultModalProps) {
   const style = riskStyles[result.risk.level];
   const Icon = style.icon;
+  const hashInput = (value: string) => {
+    let hash = 0;
+    for (let index = 0; index < value.length; index++) {
+      hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
+    }
+    return hash.toString(16).padStart(8, "0") + "…";
+  };
 
   return (
     <motion.div
@@ -61,8 +68,8 @@ export default function ResultModal({ result, onClose }: ResultModalProps) {
            </div>
 
            <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-textMuted">
-              <span className="uppercase opacity-40">Call Hash</span>
-              <span>{btoa(result.callId).substring(0, 16)}...</span>
+              <span className="uppercase opacity-40">Input Hash</span>
+              <span>{hashInput(result.inputLabel || result.callId)}</span>
            </div>
         </div>
 
@@ -72,7 +79,7 @@ export default function ResultModal({ result, onClose }: ResultModalProps) {
              <div>
                 <h2 id="modal-title" className="text-2xl font-bold text-text tracking-tight mb-1">风险判定报告</h2>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-textMuted tracking-widest uppercase">ID: {result.callId}</span>
+                  <span className="text-[10px] font-mono text-textMuted tracking-widest uppercase max-w-[260px] truncate inline-block align-bottom" title={result.inputLabel || result.callId}>{result.inputLabel || result.callId}</span>
                   <div className="w-1 h-1 bg-white/20 rounded-full" />
                   <span className="text-[10px] font-mono text-textMuted tracking-widest uppercase">{new Date().toLocaleDateString()}</span>
                 </div>

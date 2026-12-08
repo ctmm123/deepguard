@@ -1,14 +1,15 @@
 
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { Search, Play, RotateCcw } from "lucide-react";
+import { Link2, FileText, Play, RotateCcw } from "lucide-react";
 import MochiRobot from "./components/MochiRobot";
 import Header from "./components/Header";
 import ThinkingOutput from "./components/ThinkingOutput";
 import RiskConclusion from "./components/RiskConclusion";
 import ResultModal from "./components/ResultModal";
 import { useAnalysis } from "./hooks/useAnalysis";
-import { AppStatus, RiskLevel } from "./types";
+import { AppStatus, AnalysisInputMode } from "./types";
+import { sampleInputs } from "./lib/mock-data";
 
 export default function App() {
   const {
@@ -23,20 +24,43 @@ export default function App() {
     reset,
   } = useAnalysis();
 
-  const [inputValue, setInputValue] = useState("");
-
-  const handleSubmit = (input: string) => {
-    reset();
-    startAnalysis(input);
-  };
+  const [inputMode, setInputMode] = useState<AnalysisInputMode>("audio");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [transcriptText, setTranscriptText] = useState("");
+  const [inputError, setInputError] = useState("");
 
   const handleAnalyze = () => {
-    let targetId = inputValue.trim();
-    if (!targetId) {
-      const randNum = Math.floor(1000 + Math.random() * 9000);
-      targetId = randNum.toString();
+    const value = inputMode === "audio" ? audioUrl.trim() : transcriptText.trim();
+    if (inputMode === "audio") {
+      if (!value) {
+        setInputError("请粘贴语音文件 URL，或点击「使用示例」填入样例。");
+        return;
+      }
+      if (!/^https?:\/\/.+/i.test(value)) {
+        setInputError("语音地址需要以 http:// 或 https:// 开头。");
+        return;
+      }
+    } else if (!value) {
+      setInputError("请粘贴通话文本，或点击「使用示例」填入样例。");
+      return;
     }
-    handleSubmit(targetId);
+    setInputError("");
+    reset();
+    startAnalysis({ mode: inputMode, value });
+  };
+
+  const fillSample = () => {
+    if (inputMode === "audio") {
+      setAudioUrl(sampleInputs.audio);
+    } else {
+      setTranscriptText(sampleInputs.text);
+    }
+    setInputError("");
+  };
+
+  const switchMode = (mode: AnalysisInputMode) => {
+    setInputMode(mode);
+    setInputError("");
   };
 
   return (
@@ -62,19 +86,72 @@ export default function App() {
               
               {phase === AppStatus.IDLE && (
                 <div className="pt-8 border-t border-white/5 space-y-4 w-full animate-in fade-in slide-in-from-bottom-4 duration-1000">
-                  <div className="relative w-full">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-textMuted" size={16} />
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => switchMode("audio")}
+                      className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold border transition-all min-h-[44px] cursor-pointer ${
+                        inputMode === "audio"
+                          ? "bg-primary/15 border-primary/40 text-primary"
+                          : "bg-white/5 border-white/10 text-textMuted hover:text-text"
+                      }`}
+                      aria-pressed={inputMode === "audio"}
+                    >
+                      <Link2 size={14} />
+                      <span>语音 URL</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchMode("text")}
+                      className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold border transition-all min-h-[44px] cursor-pointer ${
+                        inputMode === "text"
+                          ? "bg-primary/15 border-primary/40 text-primary"
+                          : "bg-white/5 border-white/10 text-textMuted hover:text-text"
+                      }`}
+                      aria-pressed={inputMode === "text"}
+                    >
+                      <FileText size={14} />
+                      <span>通话文本</span>
+                    </button>
+                  </div>
+
+                  {inputMode === "audio" ? (
                     <input
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      className="bg-background border border-white/5 rounded-xl pl-12 pr-4 py-3 text-text text-sm w-full outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/30 transition-all shadow-inner font-sans min-h-[44px]"
-                      placeholder="输入 Call ID (例如 1, 2)..."
+                      value={audioUrl}
+                      onChange={(e) => { setAudioUrl(e.target.value); setInputError(""); }}
+                      className="bg-background border border-white/5 rounded-xl px-4 py-3 text-text text-sm w-full outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/30 transition-all shadow-inner font-sans min-h-[44px]"
+                      placeholder="粘贴语音文件 URL，如 https://.../call.wav"
+                      inputMode="url"
+                      aria-label="语音文件 URL"
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleAnalyze();
-                        }
+                        if (e.key === "Enter") handleAnalyze();
                       }}
                     />
+                  ) : (
+                    <textarea
+                      value={transcriptText}
+                      onChange={(e) => { setTranscriptText(e.target.value); setInputError(""); }}
+                      className="bg-background border border-white/5 rounded-xl px-4 py-3 text-text text-sm w-full outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/30 transition-all shadow-inner font-sans min-h-[132px] resize-y leading-relaxed"
+                      placeholder={"粘贴通话文本，每行一句，例如：\n主叫：您好，我想咨询套餐变更。\n被叫：可以通过官方应用办理。"}
+                      aria-label="通话文本"
+                    />
+                  )}
+
+                  {inputError && (
+                    <p className="text-[11px] text-danger leading-relaxed" role="alert">{inputError}</p>
+                  )}
+
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={fillSample}
+                      className="text-[11px] text-textMuted hover:text-primary underline underline-offset-4 transition-colors cursor-pointer"
+                    >
+                      使用示例
+                    </button>
+                    <span className="text-[10px] text-textMuted/70 font-mono uppercase tracking-wider">
+                      {inputMode === "audio" ? "audio url" : "transcript text"}
+                    </span>
                   </div>
                   <button 
                     onClick={handleAnalyze}
@@ -110,6 +187,7 @@ export default function App() {
         <RiskConclusion
           riskLevel={result?.risk.level || null}
           callId={result?.callId || ""}
+          inputLabel={result?.inputLabel}
           categoryLabel={result?.category.label || ""}
           fraudProbability={result?.fraud.probability || 0}
           latencyMs={result?.latencyMs || 0}
