@@ -177,10 +177,12 @@
     .live-demo .section-copy { color: var(--muted); }
     .live-demo .section-head { margin-bottom: 28px; }
     .live-demo .experience-box { margin-top: 0; margin-bottom: 24px; }
-    .demo-status { display: inline-flex; flex: none; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid #dce4f2; border-radius: 999px; color: #52617c; background: rgba(255,255,255,.72); font-size: 12px; }
-    .demo-status span { width: 7px; height: 7px; border-radius: 50%; background: #72d6b3; box-shadow: 0 0 0 4px rgba(114,214,179,.13); }
+    .demo-status { display: inline-flex; flex: none; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid #dce4f2; border-radius: 999px; color: #52617c; background: rgba(255,255,255,.72); font-size: 12px; white-space: nowrap; }
+    .demo-status .demo-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #72d6b3; box-shadow: 0 0 0 4px rgba(114,214,179,.13); }
     .demo-frame-wrap { overflow: hidden; border: 1px solid #d8e1f1; border-radius: 17px; background: white; box-shadow: 0 20px 50px rgba(32,50,90,.12); scroll-margin-top: calc(var(--nav-height) + 14px); }
     .demo-frame { display: block; width: 100%; height: 820px; border: 0; background: #060d1c; }
+    .demo-frame[hidden] { display: none; }
+    .demo-placeholder { display: grid; place-items: center; min-height: 320px; padding: 48px 24px; color: #62708a; background: #eef2fb; font-size: 14px; text-align: center; line-height: 1.8; }
     .demo-disclaimer { margin: 14px 0 0; color: #62708a; font-size: 12px; line-height: 1.7; }
     .scenarios { background: #f6f8fc; }
     .scenario-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; margin-top: 37px; }
@@ -468,7 +470,7 @@
             <h2 id="live-demo-title" class="section-title">先看案例，再体验分析流程</h2>
             <p class="section-copy">先切换模拟案例，了解通话内容与风险结论；再在下方输入 Call ID，体验分析过程。</p>
           </div>
-          <span class="demo-status"><span></span>模拟交互</span>
+          <span class="demo-status"><span class="demo-dot"></span><span data-demo-label>模拟交互</span></span>
         </div>
         <div class="experience-box" id="experience" data-reveal>
           <div class="experience-aside">
@@ -500,9 +502,10 @@
         </div>
         <p class="experience-note">示例文字为虚构内容，仅用于说明信息组织方式。</p>
         <div class="demo-frame-wrap" id="live-demo-input" data-reveal>
-          <iframe class="demo-frame" src="./demo/?embed=1" title="DeepGuard 语音风控功能体验" loading="lazy" allowfullscreen></iframe>
+          <div class="demo-placeholder" id="demo-placeholder" hidden></div>
+          <iframe class="demo-frame" id="demo-frame" src="./demo/?embed=1" title="DeepGuard 语音风控功能体验" loading="lazy" allowfullscreen></iframe>
         </div>
-        <p class="demo-disclaimer">当前体验使用模拟数据，分析结果仅用于展示页面交互，不构成真实风险判断。</p>
+        <p class="demo-disclaimer" data-demo-notice>当前体验使用模拟数据，分析结果仅用于展示页面交互，不构成真实风险判断。</p>
       </div>
     </section>
     <section id="scenarios" class="section scenarios" aria-labelledby="scenarios-title">
@@ -525,9 +528,53 @@
     </div>
   </footer>
   <script>
+    /**
+     * ============================================================
+     * 体验台接入点（后端 / 前端联调只改这里，不需要动页面其他代码）
+     * demoUrl
+     *   已接入后端的体验台地址。支持：
+     *   - 相对路径，如 "./demo/?embed=1"（体验台与本官网同域部署时）
+     *   - 绝对地址，如 "https://demo.example.com/?embed=1"（独立域名部署时）
+     *   填 "" 时官网显示"体验台正在接入"占位，不再加载任何体验台。
+     * demoLabel
+     *   体验区右上角状态标签文字，如 "模拟交互" / "在线体验"。
+     * demoNotice
+     *   体验台下方说明文字；接入真实环境后请同步修改口径。
+     * ============================================================
+     */
+    window.DEEPGUARD_CONFIG = {
+      demoUrl: "./demo/?embed=1",
+      demoLabel: "模拟交互",
+      demoNotice: "当前体验使用模拟数据，分析结果仅用于展示页面交互，不构成真实风险判断。",
+      demoPending: "体验台正在接入，敬请期待。"
+    };
+  </script>
+  <script>
+    // 读取体验台接入配置，统一驱动 iframe 地址、状态标签与说明文字。
+    var dgConfig = window.DEEPGUARD_CONFIG || {};
+    var demoUrl = (dgConfig.demoUrl || '').trim();
+    var demoFrame = document.getElementById('demo-frame');
+    var demoPlaceholder = document.getElementById('demo-placeholder');
+    if (demoUrl) {
+      demoFrame.src = demoUrl;
+    } else {
+      demoFrame.hidden = true;
+      demoFrame.removeAttribute('src');
+      if (demoPlaceholder) {
+        demoPlaceholder.hidden = false;
+        demoPlaceholder.textContent = dgConfig.demoPending || '体验台正在接入，敬请期待。';
+      }
+    }
+    if (dgConfig.demoLabel) {
+      document.querySelectorAll('[data-demo-label]').forEach(function (node) { node.textContent = dgConfig.demoLabel; });
+    }
+    if (dgConfig.demoNotice) {
+      document.querySelectorAll('[data-demo-notice]').forEach(function (node) { node.textContent = dgConfig.demoNotice; });
+    }
+
     // 旧官网体验链接通过 ?v=3 标记；将其保留为跳转到独立体验页的兼容入口。
-    if (new URLSearchParams(window.location.search).get('v') === '3') {
-      window.location.replace(new URL('./demo/' + window.location.search + window.location.hash, window.location.href));
+    if (new URLSearchParams(window.location.search).get('v') === '3' && demoUrl) {
+      window.location.replace(new URL(demoUrl, window.location.href));
     }
 
     // 暂定名称只在 html[data-brand-name] 中维护。
