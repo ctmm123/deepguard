@@ -39,6 +39,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Include v2 preview site
+        run: cp -R v2 dist/v2
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
