@@ -150,7 +150,8 @@
     .experience-aside { padding: 30px; color: var(--ink); background: #f7f9ff; border-right: 1px solid #e0e7f4; }
     .experience-aside h3 { margin: 0 0 8px; font-size: 18px; }
     .experience-aside p { margin: 0 0 24px; color: var(--muted); font-size: 12px; line-height: 1.7; }
-    .case-button { width: 100%; margin-bottom: 8px; padding: 14px; border: 1px solid transparent; border-radius: 8px; text-align: left; color: #52617c; background: transparent; cursor: pointer; }
+    .case-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .case-button { min-width: 0; padding: 12px; border: 1px solid transparent; border-radius: 8px; text-align: left; color: #52617c; background: transparent; cursor: pointer; }
     .case-button.active { color: var(--brand-dark); border-color: #dce3ff; background: white; box-shadow: 0 5px 15px rgba(74,108,247,.07); }
     .case-button strong { display: block; font-size: 13px; }
     .case-button small { display: block; margin-top: 4px; font-size: 11px; color: #8492a9; }
@@ -182,7 +183,7 @@
     .demo-frame-wrap { overflow: hidden; border: 1px solid #d8e1f1; border-radius: 17px; background: white; box-shadow: 0 20px 50px rgba(32,50,90,.12); scroll-margin-top: calc(var(--nav-height) + 14px); }
     .demo-frame { display: block; width: 100%; height: 820px; border: 0; background: #060d1c; }
     .demo-frame[hidden] { display: none; }
-    .demo-placeholder { display: grid; place-items: center; min-height: 320px; padding: 48px 24px; color: #62708a; background: #eef2fb; font-size: 14px; text-align: center; line-height: 1.8; }
+    .demo-placeholder:not([hidden]) { display: grid; place-items: center; min-height: 320px; padding: 48px 24px; color: #62708a; background: #eef2fb; font-size: 14px; text-align: center; line-height: 1.8; }
     .demo-disclaimer { margin: 14px 0 0; color: #62708a; font-size: 12px; line-height: 1.7; }
     .scenarios { background: #f6f8fc; }
     .scenario-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; margin-top: 37px; }
@@ -233,14 +234,13 @@
       .experience-main { padding: 22px; }
       .live-demo .section-head { display: flex; align-items: start; flex-direction: column; gap: 18px; }
       .demo-frame { height: 980px; }
-      .case-button { display: inline-block; width: calc(50% - 6px); margin-right: 6px; vertical-align: top; }
+      .case-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .footer-inner { align-items: start; flex-direction: column; }
     }
     @media (max-width: 420px) {
       .window-content { padding: 16px; }
       .evidence-row { grid-template-columns: 22px 1fr; }
       .step-value { grid-column: 2; }
-      .case-button { width: 100%; }
       .transcript-line { grid-template-columns: 44px 36px 1fr; gap: 6px; font-size: 12px; }
       .decision-strip { display: block; }
       .decision-strip a { display: block; margin-top: 6px; }
@@ -335,7 +335,7 @@
     .qc [hidden] { display: none; }
     .qc p, .qc h3, .qc h4, .qc dl, .qc dd { margin: 0; }
     .qc .qc-intro, .qc .qc-subtitle, .qc .qc-note { color: var(--muted); }
-    .qc .qc-steps, .qc .qc-tabs, .qc .qc-actions, .qc .qc-verdict-row {
+    .qc .qc-steps, .qc .qc-actions, .qc .qc-verdict-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -343,22 +343,6 @@
     }
     .qc .qc-steps { padding: 0; margin: 12px 0 20px; list-style: none; }
     .qc .qc-steps li { padding: 5px 8px; border-radius: 6px; background: var(--canvas); font-size: 12px; }
-    .qc .qc-tabs { margin-bottom: 18px; }
-    .qc .qc-tab {
-      min-height: 36px;
-      padding: 4px 12px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: white;
-      color: var(--ink);
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .qc .qc-tab:hover, .qc .qc-tab[aria-pressed="true"] {
-      border-color: var(--brand);
-      color: var(--brand-dark);
-      background: var(--brand-light);
-    }
     .qc .qc-title { font-size: 19px; }
     .qc .qc-subtitle { margin-top: 4px; font-size: 13px; }
     .qc .qc-cols, .qc .qc-metrics, .qc .qc-flow, .qc .qc-analysis, .qc .qc-transcript {
@@ -558,10 +542,17 @@
         </div>
         <div class="experience-box" id="experience" data-reveal>
           <div class="experience-aside">
-            <h3>选择模拟场景</h3><p>点击案例，查看转写内容与模型给出的风险结论。</p>
-            <button class="case-button active" type="button" data-case-button="safe" aria-pressed="true"><strong>日常业务咨询</strong><small>普通服务通话示例</small></button>
-            <button class="case-button" type="button" data-case-button="risk" aria-pressed="false"><strong>疑似冒充客服</strong><small>需进一步核对的示例</small></button>
-            <button class="case-button" type="button" data-case-button="multi" aria-pressed="false"><strong>多维度智能质检</strong><small>6 个案例 · 取数 → 分析 → 判定</small></button>
+            <h3 id="experience-cases-title">选择模拟场景</h3><p>点击案例，查看转写内容与模型给出的风险结论。</p>
+            <div class="case-list" role="group" aria-labelledby="experience-cases-title">
+              <button class="case-button active" type="button" data-case-button="safe" aria-pressed="true"><strong>日常业务咨询</strong><small>普通服务通话示例</small></button>
+              <button class="case-button" type="button" data-case-button="risk" aria-pressed="false"><strong>疑似冒充客服</strong><small>需进一步核对的示例</small></button>
+              <button class="case-button" type="button" data-case-button="multi" data-qc-case="0" aria-pressed="false"><strong>质检一 · 违规话术</strong><small>老号与老企业外呼</small></button>
+              <button class="case-button" type="button" data-case-button="multi" data-qc-case="1" aria-pressed="false"><strong>质检二 · 异地群呼</strong><small>新号与新企业</small></button>
+              <button class="case-button" type="button" data-case-button="multi" data-qc-case="2" aria-pressed="false"><strong>质检三 · 经营范围</strong><small>软件企业推介体检</small></button>
+              <button class="case-button" type="button" data-case-button="multi" data-qc-case="3" aria-pressed="false"><strong>质检四 · 短时探号</strong><small>7 秒通话</small></button>
+              <button class="case-button" type="button" data-case-button="multi" data-qc-case="4" aria-pressed="false"><strong>质检五 · 多项异常</strong><small>画像、内容与行为</small></button>
+              <button class="case-button" type="button" data-case-button="multi" data-qc-case="5" aria-pressed="false"><strong>质检六 · 正常回访</strong><small>老客户回访对照</small></button>
+            </div>
           </div>
           <div class="experience-main">
             <div class="experience-top"><strong>通话内容与分析线索</strong><span>示意结果 · 非真实检测</span></div>
@@ -591,7 +582,6 @@
                   <li>步骤二 · 分析：类目识别 + 通话行为</li>
                   <li>步骤三 · 判定：通话风险</li>
                 </ol>
-                <div class="qc-tabs" id="qc-tabs" role="group" aria-label="选择案例"></div>
                 <h3 class="qc-title" id="qc-title"></h3>
                 <p class="qc-subtitle" id="qc-subtitle"></p>
                 <div class="qc-cols">
@@ -720,7 +710,7 @@
       button.addEventListener('click', function () {
         const next = button.dataset.caseButton;
         caseButtons.forEach(function (item) {
-          const active = item.dataset.caseButton === next;
+          const active = item === button;
           item.classList.toggle('active', active);
           item.setAttribute('aria-pressed', String(active));
         });
@@ -734,7 +724,7 @@
     (function () {
       const find = (id) => document.getElementById(`qc-${id}`);
       const experience = document.getElementById('experience');
-      const multiButton = experience.querySelector('[data-case-button="multi"]');
+      const firstQcButton = experience.querySelector('[data-qc-case="0"]');
       const multiView = experience.querySelector('[data-case-view="multi"]');
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const names = ['一', '二', '三', '四', '五', '六'];
@@ -850,7 +840,6 @@
 
       const analyzed = new Set();
       const timers = [];
-      const tabs = find('tabs');
       const button = find('analyze');
       const skip = find('skip');
       const flow = find('flow');
@@ -906,9 +895,6 @@
       function select(index) {
         current = index;
         const { data, script, mets, ana } = CASES[index];
-        Array.from(tabs.children).forEach((tab, position) => {
-          tab.setAttribute('aria-pressed', String(position === index));
-        });
         updateHeading();
         find('call-id').textContent = data.callId;
         find('caller').textContent = data.caller;
@@ -976,16 +962,6 @@
         timers.push(window.setTimeout(finish, analysisStart + 600 + analysis.children.length * 800));
       }
 
-      names.forEach((name, index) => {
-        const tab = document.createElement('button');
-        tab.type = 'button';
-        tab.className = 'qc-tab';
-        tab.textContent = `案例${name}`;
-        tab.addEventListener('click', () => {
-          if (current !== index) select(index);
-        });
-        tabs.append(tab);
-      });
       button.addEventListener('click', start);
       skip.addEventListener('click', finish);
       motion.addEventListener('change', () => {
@@ -997,14 +973,16 @@
           if (multiView.hidden) {
             if (playing) select(current);
             if (window.location.hash === '#qc-demo') window.history.replaceState(null, '', '#experience');
-          } else if (window.location.hash !== '#qc-demo') {
-            window.history.replaceState(null, '', '#qc-demo');
+          } else {
+            const index = Number(caseButton.dataset.qcCase);
+            if (current !== index) select(index);
+            if (window.location.hash !== '#qc-demo') window.history.replaceState(null, '', '#qc-demo');
           }
         });
       });
       function followDeepLink() {
         if (window.location.hash === '#qc-demo') {
-          multiButton.click();
+          firstQcButton.click();
           // 用布局位置避开案例框入场时的 transform 偏移。
           const margin = parseFloat(window.getComputedStyle(experience).scrollMarginTop);
           window.scrollTo({ top: experience.offsetTop - margin, behavior: 'auto' });
