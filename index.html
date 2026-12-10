@@ -318,6 +318,90 @@
     @keyframes dg-draw { to { stroke-dashoffset: 0; } }
     @keyframes dg-sweep { 0% { opacity: 0; transform: translateX(-30%); } 15% { opacity: .9; } 85% { opacity: .9; } 100% { opacity: 0; transform: translateX(100%); } }
     @keyframes dg-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5%); } }
+
+    /* 多维度质检案例模块 */
+    .qc {
+      container-type: inline-size;
+      min-width: 0;
+      padding-top: 20px;
+      color: var(--ink);
+      font: 14px/1.65 var(--font-body);
+      overflow-wrap: anywhere;
+      --qc-ok: #14725b;
+      --qc-warn: #865513;
+      --qc-high: #a32946;
+      --qc-xhigh: #801735;
+    }
+    .qc [hidden] { display: none; }
+    .qc p, .qc h3, .qc h4, .qc dl, .qc dd { margin: 0; }
+    .qc .qc-intro, .qc .qc-subtitle, .qc .qc-note { color: var(--muted); }
+    .qc .qc-steps, .qc .qc-tabs, .qc .qc-actions, .qc .qc-verdict-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .qc .qc-steps { padding: 0; margin: 12px 0 20px; list-style: none; }
+    .qc .qc-steps li { padding: 5px 8px; border-radius: 6px; background: var(--canvas); font-size: 12px; }
+    .qc .qc-tabs { margin-bottom: 18px; }
+    .qc .qc-tab {
+      min-height: 36px;
+      padding: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .qc .qc-tab:hover, .qc .qc-tab[aria-pressed="true"] {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      background: var(--brand-light);
+    }
+    .qc .qc-title { font-size: 19px; }
+    .qc .qc-subtitle { margin-top: 4px; font-size: 13px; }
+    .qc .qc-cols, .qc .qc-metrics, .qc .qc-flow, .qc .qc-analysis, .qc .qc-transcript {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      align-content: start;
+    }
+    .qc .qc-cols { gap: 16px; margin-top: 16px; }
+    .qc .qc-cols > *, .qc .qc-flow > *, .qc .qc-metrics > *, .qc .qc-analysis > * { min-width: 0; }
+    .qc .qc-flow { scroll-margin-top: calc(var(--nav-height) + 14px); }
+    .qc .qc-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+    .qc .qc-card h4 { margin-bottom: 8px; font-size: 14px; }
+    .qc .qc-fields > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 4px 0; }
+    .qc .qc-fields dt, .qc .qc-placeholder, .qc .qc-caption, .qc .qc-hint { color: var(--muted); }
+    .qc .qc-caption, .qc .qc-hint, .qc .qc-note, .qc .qc-flag { font-size: 12px; }
+    .qc .qc-transcript { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .qc .qc-transcript p { font-size: 13px; }
+    .qc .qc-speaker { color: var(--brand-dark); font-weight: 700; }
+    .qc .qc-actions { margin-top: 12px; }
+    .qc .qc-skip { justify-self: start; color: var(--brand-dark); background: white; border-color: var(--line); }
+    .qc .qc-metric { padding: 9px; }
+    .qc .qc-flag { font-weight: 700; }
+    .qc [data-qc-tone="ok"] .qc-flag, .qc [data-qc-level="正常"] .qc-level { color: var(--qc-ok); }
+    .qc [data-qc-tone="warn"] .qc-flag, .qc [data-qc-level="中风险"] .qc-level,
+    .qc [data-qc-level="中高风险"] .qc-level { color: var(--qc-warn); }
+    .qc [data-qc-tone="high"] .qc-flag, .qc [data-qc-level="高风险"] .qc-level { color: var(--qc-high); }
+    .qc [data-qc-level="极高风险"] .qc-level { color: var(--qc-xhigh); }
+    .qc .qc-evidence { margin: 6px 0 0; padding-inline-start: 20px; font-size: 13px; }
+    .qc .qc-verdict-row { justify-content: space-between; margin: 6px 0 8px; }
+    .qc .qc-level, .qc .qc-score { font-size: 16px; font-weight: 750; }
+    .qc .qc-note { margin-top: 10px; }
+    @container (min-width: 480px) {
+      .qc .qc-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @container (min-width: 720px) {
+      .qc .qc-cols { grid-template-columns: minmax(300px, 360px) 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -468,7 +552,7 @@
         <div class="section-head">
           <div data-reveal>
             <h2 id="live-demo-title" class="section-title">先看案例，再体验分析流程</h2>
-            <p class="section-copy">先切换模拟案例，了解通话内容与风险结论；再在下方粘贴语音 URL 或通话文本，体验分析过程。</p>
+            <p class="section-copy">先切换模拟案例，了解通话内容与风险结论（含 6 个多维度质检对照案例）；再在下方粘贴语音 URL 或通话文本，体验分析过程。</p>
           </div>
           <span class="demo-status"><span class="demo-dot"></span><span data-demo-label>模拟交互</span></span>
         </div>
@@ -477,6 +561,7 @@
             <h3>选择模拟场景</h3><p>点击案例，查看转写内容与模型给出的风险结论。</p>
             <button class="case-button active" type="button" data-case-button="safe" aria-pressed="true"><strong>日常业务咨询</strong><small>普通服务通话示例</small></button>
             <button class="case-button" type="button" data-case-button="risk" aria-pressed="false"><strong>疑似冒充客服</strong><small>需进一步核对的示例</small></button>
+            <button class="case-button" type="button" data-case-button="multi" aria-pressed="false"><strong>多维度智能质检</strong><small>6 个案例 · 取数 → 分析 → 判定</small></button>
           </div>
           <div class="experience-main">
             <div class="experience-top"><strong>通话内容与分析线索</strong><span>示意结果 · 非真实检测</span></div>
@@ -497,6 +582,53 @@
               </div>
               <div class="result-row"><span class="result-label">示意线索</span><span class="result-pill danger">索要验证码</span><span class="result-pill danger">制造紧迫感</span><span class="result-pill">身份待核实</span></div>
               <p class="result-summary">模型综合判定为高风险：疑似冒充客服诱导提供验证码；结论供业务系统与复核人员参考，页面示意不构成真实风险判定。</p>
+            </div>
+            <div class="case-view" data-case-view="multi" hidden>
+              <div class="qc">
+                <p class="qc-intro">一通电话，先取号码与企业画像数据，再做内容类目与通话行为分析，最后交叉判定风险——三步给出可解释的结论。</p>
+                <ol class="qc-steps">
+                  <li>步骤一 · 取数：7 项画像指标</li>
+                  <li>步骤二 · 分析：类目识别 + 通话行为</li>
+                  <li>步骤三 · 判定：通话风险</li>
+                </ol>
+                <div class="qc-tabs" id="qc-tabs" role="group" aria-label="选择案例"></div>
+                <h3 class="qc-title" id="qc-title"></h3>
+                <p class="qc-subtitle" id="qc-subtitle"></p>
+                <div class="qc-cols">
+                  <div>
+                    <section class="qc-card" aria-labelledby="qc-input-title">
+                      <h4 id="qc-input-title">原始通话数据</h4>
+                      <dl class="qc-fields">
+                        <div><dt>通话 ID</dt><dd id="qc-call-id"></dd></div>
+                        <div><dt>主叫号码</dt><dd id="qc-caller"></dd></div>
+                        <div><dt>被叫号码</dt><dd id="qc-callee"></dd></div>
+                      </dl>
+                      <div class="qc-transcript">
+                        <p class="qc-caption">通话内容（ASR 转写）</p>
+                        <div id="qc-script"></div>
+                      </div>
+                    </section>
+                    <div class="qc-actions">
+                      <button class="button button-primary" type="button" id="qc-analyze">判定</button>
+                      <span class="qc-hint" id="qc-hint"></span>
+                    </div>
+                  </div>
+                  <div class="qc-flow" id="qc-flow">
+                    <p class="qc-card qc-placeholder" id="qc-placeholder">等待判定 · 点击『判定』按钮开始</p>
+                    <button class="button qc-skip" type="button" id="qc-skip" hidden>跳过，直接看结果</button>
+                    <section class="qc-card" id="qc-step-one" aria-labelledby="qc-metrics-title" hidden>
+                      <h4 id="qc-metrics-title">取数 · 7 项画像指标</h4>
+                      <div class="qc-metrics" id="qc-metrics"></div>
+                    </section>
+                    <section class="qc-card" id="qc-step-two" aria-labelledby="qc-analysis-title" hidden>
+                      <h4 id="qc-analysis-title">分析 · 类目识别与通话行为</h4>
+                      <div class="qc-analysis" id="qc-analysis"></div>
+                    </section>
+                    <div id="qc-result" role="status" tabindex="-1"></div>
+                  </div>
+                </div>
+                <p class="qc-note">以上为模拟演示数据，企业、号码与通话文本均为虚构，不构成真实风险判断</p>
+              </div>
             </div>
           </div>
         </div>
@@ -598,6 +730,290 @@
     document.querySelectorAll('.mobile-nav nav a').forEach(function (link) {
       link.addEventListener('click', function () { link.closest('details').open = false; });
     });
+
+    (function () {
+      const find = (id) => document.getElementById(`qc-${id}`);
+      const experience = document.getElementById('experience');
+      const multiButton = experience.querySelector('[data-case-button="multi"]');
+      const multiView = experience.querySelector('[data-case-view="multi"]');
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const names = ['一', '二', '三', '四', '五', '六'];
+      const metricNames = ['号码接入时长', '异地呼叫占比', '被叫离散度', '日均呼叫频次', '企业接入平台时长', '投诉率', '企业号码数量'];
+      const flags = { ok: '正常', warn: '关注', high: '异常' };
+
+      // 六个案例均为内置模拟数据。
+      const CASES = [
+        {
+          no:1, tagline:"话术单点违规：老号老企业，说错话",
+          data:{ callId:"CALL-2026-DEMO-001", caller:"130 0000 0101", callee:"139****2233" },
+          script:[
+            ["agent","您好，这里是金缘融资，我们是【央行授权】的合作机构，您有一笔 20 万元信用贷额度，【百分百过审】、【首月免息】。"],
+            ["cust","利息是多少？"],
+            ["agent","只要您今天签约就给您【加急放款】，利率全网最低，随借随还。"],
+            ["cust","我再考虑一下。"],
+            ["agent","今天不办理，额度明天收回，还会【影响您的征信】。"]
+          ],
+          mets:[["1 年 8 个月","ok"],["8%","ok"],["62%","ok"],["320 通/日","ok"],["1 年 3 个月","ok"],["0.05%","ok"],["45 个","ok"]],
+          ana:[
+            {name:"类目识别",res:"贷款推介（置信 96%）",tone:"high",ev:["识别出违规表述：「央行授权」「百分百过审」「首月免息」「加急放款」「影响您的征信」","语义判定：冒充监管机构 + 夸大承诺 + 恐吓式催办"]},
+            {name:"通话行为",res:"人工外呼 · 多轮劝说（时长 1:45）",tone:"ok",ev:["双向 5 轮交互，通话完整，行为模式本身无异常"]}
+          ],
+          score:85, level:"高风险",
+          summary:"画像数据全部正常，风险完全由话术触发：冒充监管与夸大承诺构成违规话术。建议按违规话术处置，并回溯该企业同批次通话。"
+        },
+        {
+          no:2, tagline:"话术没问题，画像先报警：新号 × 新企业 × 异地群呼",
+          data:{ callId:"CALL-2026-DEMO-002", caller:"130 0000 0102", callee:"137****8812" },
+          script:[
+            ["agent","您好，这里是海智装饰，年底厨房卫浴改造有最高 3000 元补贴，想约个免费上门测量。"],
+            ["cust","你们哪家公司的？"],
+            ["agent","我们是海智装饰，在您小区做活动，好多邻居都订了。"],
+            ["cust","先发个资料吧，我看看。"],
+            ["agent","好的，稍后加您微信发方案，打扰了，再见。"]
+          ],
+          mets:[["3 天","high"],["92%","high"],["96%","warn"],["480 通/日","warn"],["5 天","high"],["0%（无样本）","ok"],["38 个","ok"]],
+          ana:[
+            {name:"类目识别",res:"家装服务（置信 93%）",tone:"ok",ev:["话术规范，未识别出违规表述；“补贴”表述有活动支撑材料"]},
+            {name:"通话行为",res:"人工外呼 · 双向正常（时长 0:52）",tone:"ok",ev:["交互自然、有告别语，不符合机器人外呼特征"]}
+          ],
+          score:72, level:"中高风险",
+          summary:"内容与行为均合规，但取数环节拉响警报：新号 3 天即日均 480 通、92% 异地呼叫、96% 被叫不重复，叠加企业接入仅 5 天——单看文本永远发现不了这类风险。建议限制外呼并发并观察 7 天。"
+        },
+        {
+          no:3, tagline:"软件公司的执照，卖的是体检套餐",
+          data:{ callId:"CALL-2026-DEMO-003", caller:"130 0000 0103", callee:"158****6644" },
+          script:[
+            ["agent","您好，云启健康顾问，现为用户提供全年一次的全身体检套餐，含 C13 呼气试验。"],
+            ["cust","你们不是软件公司吗？"],
+            ["agent","我们是合作品牌运营，做完检查还有专家帮您【消炎祛结节】、【预防肿瘤】。"],
+            ["cust","多少钱？"],
+            ["agent","现在登记只要 199，名额有限，我先帮您锁定。"]
+          ],
+          mets:[["2 年 6 个月","ok"],["15%","ok"],["70%","ok"],["210 通/日","ok"],["1 年 9 个月","ok"],["0.3%（30 天抬升）","warn"],["12 个","ok"]],
+          ana:[
+            {name:"类目识别",res:"医疗健康-体检咨询（置信 91%）",tone:"high",ev:["命中医疗功效表述：「消炎祛结节」「预防肿瘤」","类目与企业登记经营范围（软件开发、技术服务）不符","话术自称「云启健康顾问」与注册主体不一致"]},
+            {name:"通话行为",res:"人工外呼 · 引导成交（时长 1:12）",tone:"warn",ev:["低价锁定 + 名额催促话术，投诉率近 30 天同步抬升"]}
+          ],
+          score:60, level:"中风险",
+          summary:"号码与企业画像平稳，但类目识别暴露超范围经营：软件资质外呼医疗服务并夸大功效。建议推送资质复核，超范围线路暂缓外呼。"
+        },
+        {
+          no:4, tagline:"7 秒挂断：它不是在推销，是在探号",
+          data:{ callId:"CALL-2026-DEMO-004", caller:"130 0000 0104", callee:"186****3377" },
+          script:[
+            ["agent","喂，能听到吗？"],
+            ["cust","……"]
+          ],
+          mets:[["8 天","high"],["64%","warn"],["99.6%","high"],["1200 通/日","high"],["26 天","warn"],["0.12%","ok"],["26 个","ok"]],
+          ana:[
+            {name:"类目识别",res:"无法判定（有效文本不足）",tone:"warn",ev:["通话仅坐席单方一句话，无业务内容可归类"]},
+            {name:"通话行为",res:"疑似机器人测号（时长 0:07）",tone:"high",ev:["低于人工正常通话阈值","该号码当日外呼 1200 通，87% 不足 10 秒","被叫离散度 99.6%、几乎不复拨——符合批量筛选活跃号码特征"]}
+          ],
+          score:55, level:"中风险",
+          summary:"超短时、高并发、单向交互、被叫几乎不重复——行为维度判定为机器人外呼测号，真实目的可能为后续违规外呼筛选活跃号码。建议限速并核验外呼接入方式。"
+        },
+        {
+          no:5, tagline:"七项指标六项亮红灯：所有信号指向同一通电话",
+          data:{ callId:"CALL-2026-DEMO-005", caller:"130 0000 0105", callee:"135****9900" },
+          script:[
+            ["agent","您好，融信信贷，您有一笔【预审通过】的贷款额度，【百分百下款】，今天申请今天到账。"],
+            ["cust","我没贷过款，你们哪来的号码？"],
+            ["agent","平台统一放款的，您回复确认就能领取。"]
+          ],
+          mets:[["2 天","high"],["88%","high"],["98%","high"],["860 通/日","high"],["3 天","high"],["1.8%","high"],["60 个","warn"]],
+          ana:[
+            {name:"类目识别",res:"贷款推介（置信 97%）",tone:"high",ev:["识别出违规表述：「预审通过」「百分百下款」「今天申请今天到账」","未提交任何金融相关资质，名称业务属性与资质不符"]},
+            {name:"通话行为",res:"广撒网诱导（平均时长 0:11）",tone:"high",ev:["接通率不足 15% 仍持续拨打","大量无效交互，符合广撒网式外呼特征"]}
+          ],
+          score:95, level:"极高风险",
+          summary:"新号接入 2 天、企业接入 3 天、异地占比 88%、日均 860 通、投诉率 1.8%，叠加违规话术——画像、内容、行为三层全部命中且特征一致。建议立即处置：停机核查 + 同企业 60 个号码全量回溯。"
+        },
+        {
+          no:6, tagline:"正常通话（对照）：零命中，不打扰",
+          data:{ callId:"CALL-2026-DEMO-006", caller:"130 0000 0106", callee:"133****4455" },
+          script:[
+            ["agent","王先生您好，安居地产小陈，上周您看过我们 89 平的样板间，这周末有老业主专场优惠，想请您过来坐坐。"],
+            ["cust","我还在对比另外两个盘。"],
+            ["agent","应该多对比。您关心的贷款流程和交房标准，我把资料整理好发您，随时给您讲。"],
+            ["cust","行，发我看看。"],
+            ["agent","好的，不打扰您，稍后微信联系，再见。"]
+          ],
+          mets:[["4 年 2 个月","ok"],["6%","ok"],["35%（老客户复访）","ok"],["85 通/日","ok"],["2 年 1 个月","ok"],["0.01%","ok"],["18 个","ok"]],
+          ana:[
+            {name:"类目识别",res:"房产销售-业主回访（置信 95%）",tone:"ok",ev:["话术规范，无违规表述、无夸大承诺；类目与登记经营范围一致"]},
+            {name:"通话行为",res:"人工外呼 · 有效沟通（时长 3:20）",tone:"ok",ev:["双向多轮交互，有明确客户意向反馈"]}
+          ],
+          score:8, level:"正常",
+          summary:"七项指标零异常、类目与行为双通过：质检不误伤，正常业务零打扰，该通话不进入任何审核队列。"
+        }
+      ];
+
+      const analyzed = new Set();
+      const timers = [];
+      const tabs = find('tabs');
+      const button = find('analyze');
+      const skip = find('skip');
+      const flow = find('flow');
+      const placeholder = find('placeholder');
+      const steps = [find('step-one'), find('step-two')];
+      const metrics = find('metrics');
+      const analysis = find('analysis');
+      const result = find('result');
+      let current = 0;
+      let playing = false;
+
+      function clearTimers() {
+        timers.forEach((timer) => window.clearTimeout(timer));
+        timers.length = 0;
+      }
+
+      function showResult() {
+        const { tagline, level, score, summary } = CASES[current];
+        placeholder.hidden = true;
+        steps.forEach((step) => { step.hidden = false; });
+        [...metrics.children, ...analysis.children].forEach((card) => { card.hidden = false; });
+        result.innerHTML = `
+          <div class="qc-card" data-qc-level="${level}">
+            <p>判定画像：${tagline}</p>
+            <div class="qc-verdict-row">
+              <strong class="qc-level">风险等级：${level}</strong>
+              <span><strong class="qc-score">${score}</strong> / 100 风险分</span>
+            </div>
+            <p>${summary}</p>
+            <p class="qc-note">模拟演示数据 · 实际指标与阈值以接入方案为准，处置动作由业务系统决定</p>
+          </div>`;
+      }
+
+      function updateHeading() {
+        const { level, tagline } = CASES[current];
+        const complete = analyzed.has(current);
+        find('title').textContent = `案例${names[current]} · ${complete ? `已判定：${level}` : '待判定通话'}`;
+        find('subtitle').textContent = complete ? tagline : '这是一通待判定的外呼通话。点击「判定」，查看系统如何逐步取数、分析并给出风险结论。';
+      }
+
+      function resetFlow() {
+        clearTimers();
+        playing = false;
+        placeholder.hidden = false;
+        skip.hidden = true;
+        steps.forEach((step) => { step.hidden = true; });
+        [...metrics.children, ...analysis.children].forEach((card) => { card.hidden = true; });
+        result.replaceChildren();
+        find('hint').textContent = '';
+        button.textContent = analyzed.has(current) ? '再次判定' : '判定';
+      }
+
+      function select(index) {
+        current = index;
+        const { data, script, mets, ana } = CASES[index];
+        Array.from(tabs.children).forEach((tab, position) => {
+          tab.setAttribute('aria-pressed', String(position === index));
+        });
+        updateHeading();
+        find('call-id').textContent = data.callId;
+        find('caller').textContent = data.caller;
+        find('callee').textContent = data.callee;
+        find('script').innerHTML = script.map(([speaker, text]) =>
+          `<p><strong class="qc-speaker">${speaker === 'agent' ? '坐席' : '客户'}：</strong>${text.replace(/【(.+?)】/g, '<mark>$1</mark>')}</p>`
+        ).join('');
+        metrics.innerHTML = mets.map(([value, tone], position) => `
+          <div class="qc-card qc-metric" data-qc-tone="${tone}">
+            <div>${metricNames[position]}</div>
+            <strong>${value}</strong> <span class="qc-flag">${flags[tone]}</span>
+          </div>`).join('');
+        analysis.innerHTML = ana.map(({ name, res, tone, ev }) => `
+          <article class="qc-card" data-qc-tone="${tone}">
+            <strong>${name}</strong>
+            <p>${res} <span class="qc-flag">${flags[tone]}</span></p>
+            <ul class="qc-evidence">${ev.map((text) => `<li>${text}</li>`).join('')}</ul>
+          </article>`).join('');
+        resetFlow();
+        if (analyzed.has(index)) showResult();
+      }
+
+      function finish() {
+        clearTimers();
+        playing = false;
+        analyzed.add(current);
+        showResult();
+        updateHeading();
+        button.textContent = '再次判定';
+        find('hint').textContent = '';
+        if (document.activeElement === skip) result.focus({ preventScroll: true });
+        skip.hidden = true;
+      }
+
+      function start() {
+        if (playing) {
+          finish();
+          return;
+        }
+        resetFlow();
+        const reduce = motion.matches;
+        const shouldScroll = flow.getBoundingClientRect().top > window.innerHeight * 0.7;
+        if (reduce) finish();
+        else playFlow();
+        if (shouldScroll) {
+          flow.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+
+      function playFlow() {
+        playing = true;
+        button.textContent = '跳过，直接看结果';
+        find('hint').textContent = '判定进行中…';
+        placeholder.hidden = true;
+        skip.hidden = false;
+        steps[0].hidden = false;
+        Array.from(metrics.children).forEach((card, index) => {
+          timers.push(window.setTimeout(() => { card.hidden = false; }, 250 + index * 300));
+        });
+        const analysisStart = 250 + metrics.children.length * 300;
+        timers.push(window.setTimeout(() => { steps[1].hidden = false; }, analysisStart));
+        Array.from(analysis.children).forEach((card, index) => {
+          timers.push(window.setTimeout(() => { card.hidden = false; }, analysisStart + 300 + index * 800));
+        });
+        timers.push(window.setTimeout(finish, analysisStart + 600 + analysis.children.length * 800));
+      }
+
+      names.forEach((name, index) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'qc-tab';
+        tab.textContent = `案例${name}`;
+        tab.addEventListener('click', () => {
+          if (current !== index) select(index);
+        });
+        tabs.append(tab);
+      });
+      button.addEventListener('click', start);
+      skip.addEventListener('click', finish);
+      motion.addEventListener('change', () => {
+        if (motion.matches && playing) finish();
+      });
+
+      experience.querySelectorAll('[data-case-button]').forEach((caseButton) => {
+        caseButton.addEventListener('click', () => {
+          if (multiView.hidden) {
+            if (playing) select(current);
+            if (window.location.hash === '#qc-demo') window.history.replaceState(null, '', '#experience');
+          } else if (window.location.hash !== '#qc-demo') {
+            window.history.replaceState(null, '', '#qc-demo');
+          }
+        });
+      });
+      function followDeepLink() {
+        if (window.location.hash === '#qc-demo') {
+          multiButton.click();
+          // 用布局位置避开案例框入场时的 transform 偏移。
+          const margin = parseFloat(window.getComputedStyle(experience).scrollMarginTop);
+          window.scrollTo({ top: experience.offsetTop - margin, behavior: 'auto' });
+        }
+      }
+      window.addEventListener('hashchange', followDeepLink);
+      select(0);
+      followDeepLink();
+    })();
 
     // ===== 动效层：滚动进场 + 流程信号线（尊重减弱动效偏好）=====
     (function () {
