@@ -980,17 +980,30 @@
           }
         });
       });
+      function scrollToExperience() {
+        // 用布局位置避开案例框入场时的 transform 偏移。
+        const margin = parseFloat(window.getComputedStyle(experience).scrollMarginTop);
+        window.scrollTo({ top: experience.offsetTop - margin, behavior: 'auto' });
+      }
+
       function followDeepLink() {
-        if (window.location.hash === '#qc-demo') {
-          firstQcButton.click();
-          // 用布局位置避开案例框入场时的 transform 偏移。
-          const margin = parseFloat(window.getComputedStyle(experience).scrollMarginTop);
-          window.scrollTo({ top: experience.offsetTop - margin, behavior: 'auto' });
-        }
+        if (window.location.hash !== '#qc-demo') return;
+        firstQcButton.click();
+        scrollToExperience();
       }
       window.addEventListener('hashchange', followDeepLink);
       select(0);
-      followDeepLink();
+      if (window.location.hash === '#qc-demo') {
+        followDeepLink();
+        // 刷新时浏览器可能在初次定位之后恢复旧位置，等页面显示后的下一帧再定位。
+        window.addEventListener('pageshow', () => {
+          window.requestAnimationFrame(() => {
+            if (window.location.hash === '#qc-demo' && firstQcButton.classList.contains('active')) {
+              scrollToExperience();
+            }
+          });
+        }, { once: true });
+      }
     })();
 
     // ===== 动效层：滚动进场 + 流程信号线（尊重减弱动效偏好）=====
