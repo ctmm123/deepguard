@@ -118,8 +118,8 @@ export default function FlowPanel({ record, state, scrollStart, scrollAnchor }: 
   }
 
   const body = state.phase === "revealing" || state.phase === "verdict" ? state.body : undefined;
-  const footer = record ? "模拟演示数据，企业、号码与通话文本均为虚构，不构成真实风险判断"
-    : "实际指标与阈值以接入方案为准，处置动作由业务系统决定";
+  const disclaimer = "实际指标与阈值以接入方案为准，处置动作由业务系统决定";
+  const footer = record ? `模拟演示数据，企业、号码与通话文本均为虚构，不构成真实风险判断；${disclaimer}` : disclaimer;
 
   return (
     <section ref={scrollAnchor} className="dg-flow" aria-labelledby="dg-flow-title">

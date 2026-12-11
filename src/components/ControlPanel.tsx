@@ -46,7 +46,7 @@ export default function ControlPanel({ record, state, compact, pending, onAction
           {state.phase === "verdict" && state.announce
             ? `${sourceName} 判定完成：${state.body.verdict.level}，${state.body.verdict.score} 分`
             : state.phase === "idle" && record ? `已选择${sourceName}，点击「判定」开始`
-            : busy || pending ? status : ""}
+            : busy || state.phase === "pending_backend" ? status : ""}
         </div>
         {record ? <button type="button" className="dg-primary" onClick={onAction}>{action}</button>
           : <FreeForm action={action} busy={busy} submit={submit} resume={onAction} />}

@@ -24,13 +24,13 @@ export class ProviderError extends Error {
 export const mockProvider: AnalysisProvider = {
   kind: "mock",
   async analyzeCase(caseId, signal) {
-    signal.throwIfAborted();
+    if (signal.aborted) throw new ProviderError("aborted", "分析已取消");
     const record = cases.find(({ id }) => id === caseId);
     if (!record) throw new ProviderError("invalid_input", "找不到所选案例");
     return record.body;
   },
   async analyzeFree(_input, signal) {
-    signal.throwIfAborted();
+    if (signal.aborted) throw new ProviderError("aborted", "分析已取消");
     return { status: "pending_backend" };
   },
 };

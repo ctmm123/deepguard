@@ -204,7 +204,6 @@
       .capability-card { min-height: 225px; }
       .workflow-intro { position: static; }
       .live-demo .section-head { display: flex; align-items: start; flex-direction: column; gap: 18px; }
-      .case-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .footer-inner { align-items: start; flex-direction: column; }
     }
     @media (max-width: 420px) {
@@ -235,8 +234,6 @@
     .button { transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, border-color var(--t-hover) ease, box-shadow var(--t-hover) ease; }
     .button:active { transform: scale(.97); }
     .mini-link, .decision-strip a, .footer-links a, .desktop-nav a { transition: color var(--t-hover) ease; }
-    .case-button { transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, border-color var(--t-hover) ease, box-shadow var(--t-hover) ease; }
-    .case-button:active { transform: scale(.98); }
     @media (hover: hover) and (pointer: fine) {
       .capability-card, .scenario-card { transition: transform var(--t-hover) var(--ease-out), box-shadow var(--t-hover) ease; }
       .quick-nav a { transition: background-color var(--t-hover) ease; }
@@ -536,10 +533,16 @@
       const experience = document.getElementById('experience');
       let ready = false;
 
-      function followDeepLink() {
-        if (window.location.hash !== '#qc-demo') return;
-        experience.scrollIntoView({ block: 'start', behavior: 'instant' });
-        if (ready) demoFrame.contentWindow.postMessage({ type: 'dg:select-case', caseId: 1 }, url.origin);
+      function scrollToDeepLink() {
+        if (window.location.hash === '#qc-demo') {
+          experience.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      }
+
+      function selectDeepLinkCase() {
+        if (ready && window.location.hash === '#qc-demo') {
+          demoFrame.contentWindow.postMessage({ type: 'dg:select-case', caseId: 1 }, url.origin);
+        }
       }
 
       window.addEventListener('message', function (event) {
@@ -547,7 +550,7 @@
         const message = event.data;
         if (message?.type === 'dg:ready' && message.version === 1) {
           ready = true;
-          followDeepLink();
+          selectDeepLinkCase();
         } else if (message?.type === 'dg:height') {
           if (message.height === null) demoFrame.style.removeProperty('height');
           else if (typeof message.height === 'number' && Number.isFinite(message.height)) {
@@ -556,13 +559,15 @@
         }
       });
 
-      window.addEventListener('hashchange', followDeepLink);
+      window.addEventListener('hashchange', function () {
+        scrollToDeepLink();
+        selectDeepLinkCase();
+      });
       window.addEventListener('pageshow', function () {
-        window.requestAnimationFrame(followDeepLink);
+        window.requestAnimationFrame(scrollToDeepLink);
       }, { once: true });
       url.searchParams.set('parentOrigin', window.location.origin);
       demoFrame.src = url.href;
-      followDeepLink();
     }
 
     // ===== 动效层：滚动进场 + 流程信号线（尊重减弱动效偏好）=====
