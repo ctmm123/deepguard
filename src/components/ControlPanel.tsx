@@ -35,8 +35,10 @@ export default function ControlPanel({ record, state, compact, pending, onAction
     : state.phase === "error" ? "判定遇到问题" : verdict ? "判定完成"
     : record ? "待判定通话" : pending ? "自定义体验待接入" : "输入通话后开始分析";
   const markedTurns = record?.transcript.filter(({ text }) => /【[^】]+】/.test(text)).length ?? 0;
-  const visibleTurns = state.phase === "verdict" ? markedTurns
-    : state.phase === "revealing" && state.showAnalysis
+  const allEvidenceVisible = state.phase === "verdict"
+    || (state.phase === "revealing" && (state.stage === "risk" || state.stage === "score"));
+  const visibleTurns = allEvidenceVisible ? markedTurns
+    : state.phase === "revealing" && state.stage === "category"
       ? Math.ceil(markedTurns * (state.analyses + 1) / (state.body.analysis.length + 2)) : 0;
   let markedTurn = 0;
   const sourceName = record ? `案例${record.title.split(" · ")[0].slice(2)}` : "自定义体验";

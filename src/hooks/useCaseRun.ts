@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalysisBody, FreeInput, Source } from "../types";
 import { ProviderError, type AnalysisProvider } from "../lib/provider";
 
+export const revealStages = ["asr", "profile", "category", "risk", "score"] as const;
+
 export type RunState =
   | { phase: "idle" | "loading" | "pending_backend" }
-  | { phase: "revealing"; body: AnalysisBody; profiles: number; analyses: number; showAnalysis: boolean }
+  | { phase: "revealing"; body: AnalysisBody; stage: (typeof revealStages)[number]; profiles: number; analyses: number }
   | { phase: "verdict"; body: AnalysisBody; announce: boolean }
   | { phase: "error"; message: string };
 
@@ -100,17 +102,23 @@ export function useCaseRun(provider: AnalysisProvider, initialId: number) {
       const update = (progress: Partial<Extract<RunState, { phase: "revealing" }>>) => {
         setState(previous => previous.phase === "revealing" ? { ...previous, ...progress } : previous);
       };
-      setState({ phase: "revealing", body, profiles: 0, analyses: 0, showAnalysis: false });
+      setState({ phase: "revealing", body, stage: "asr", profiles: 0, analyses: 0 });
+      const profileStart = 550;
       const profiles = body.profile?.length ?? 0;
-      for (let index = 0; index < profiles; index++) {
-        schedule(250 + index * 300, () => update({ profiles: index + 1 }));
+      schedule(profileStart, () => update({ stage: "profile", profiles: Math.min(1, profiles) }));
+      for (let index = 1; index < profiles; index++) {
+        schedule(profileStart + index * 250, () => update({ profiles: index + 1 }));
       }
-      const analysisStart = 250 + profiles * 300;
-      schedule(analysisStart, () => update({ showAnalysis: true }));
+      const categoryStart = profileStart + Math.max(1, profiles) * 250;
+      schedule(categoryStart, () => update({ stage: "category" }));
       body.analysis.forEach((_, index) => {
-        schedule(analysisStart + 300 + index * 800, () => update({ analyses: index + 1 }));
+        schedule(categoryStart + 240 + index * 550, () => update({ analyses: index + 1 }));
       });
-      schedule(analysisStart + 600 + body.analysis.length * 800, finish);
+      const riskStart = categoryStart + Math.max(1, body.analysis.length) * 550 + 150;
+      schedule(riskStart, () => update({ stage: "risk" }));
+      const scoreStart = riskStart + 680;
+      schedule(scoreStart, () => update({ stage: "score" }));
+      schedule(scoreStart + 520, finish);
     } catch (error) {
       if (id !== runId.current || active.signal.aborted) return;
       setState(error instanceof ProviderError && error.code === "aborted"
