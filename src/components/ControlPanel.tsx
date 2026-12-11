@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import MochiRobot from "./MochiRobot";
 import FreeForm from "./FreeForm";
 import type { RunState } from "../hooks/useCaseRun";
@@ -35,8 +36,8 @@ export default function ControlPanel({ record, state, compact, pending, onAction
   return (
     <section className="dg-control custom-scrollbar bg-background px-3 py-3" aria-labelledby="dg-control-title">
       <h2 id="dg-control-title" className="sr-only">判定</h2>
-      <div className={`dg-control-content ${record ? "" : "dg-control-free"}`}>
-        <MochiRobot compact={compact} state={busy ? "analyzing" : verdict ? "result" : "idle"} riskLevel={presentation?.risk} mood={presentation?.mood} />
+      <div className={`dg-control-content ${record ? "dg-control-case" : "dg-control-free"}`}>
+        <MochiRobot compact={compact || Boolean(record)} state={busy ? "analyzing" : verdict ? "result" : "idle"} riskLevel={presentation?.risk} mood={presentation?.mood} />
         <div className="dg-source min-w-0">
           <p className="font-semibold">{record?.title ?? "自定义体验"}</p>
           <p className="text-xs leading-relaxed text-textSecondary">{status}</p>
@@ -48,6 +49,30 @@ export default function ControlPanel({ record, state, compact, pending, onAction
             : state.phase === "idle" && record ? `已选择${sourceName}，点击「判定」开始`
             : busy || state.phase === "pending_backend" ? status : ""}
         </div>
+        {record && (
+          <section key={record.id} className="dg-call rounded-xl border border-border-dark bg-panel" aria-labelledby="dg-call-title">
+            <div className="grid gap-2 p-3">
+              <h3 id="dg-call-title" className="font-semibold">① 原始通话</h3>
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1 text-sm">
+                <dt className="text-textSecondary">通话 ID</dt><dd>{record.call.callId}</dd>
+                <dt className="text-textSecondary">主叫</dt><dd>{record.call.caller}</dd>
+                <dt className="text-textSecondary">被叫</dt><dd>{record.call.callee}</dd>
+              </dl>
+              <p id="dg-transcript-title" className="text-xs text-textSecondary">通话内容（ASR 转写）</p>
+            </div>
+            <div className="dg-call-transcript custom-scrollbar grid gap-2 px-3 pb-3 text-sm leading-relaxed"
+              role="region" aria-labelledby="dg-transcript-title" tabIndex={0}>
+              {record.transcript.map(({ speaker, text }, index) => (
+                <p key={index} className="rounded-lg bg-background px-2.5 py-1.5">
+                  <strong className="text-sky-300">{speaker === "agent" ? "坐席" : "客户"}：</strong>
+                  {text.split(/【([^】]+)】/g).map((part, position) => position % 2
+                    ? <mark key={position} className="rounded bg-amber-300/18 px-0.5 text-amber-200">{part}</mark>
+                    : <Fragment key={position}>{part}</Fragment>)}
+                </p>
+              ))}
+            </div>
+          </section>
+        )}
         {record ? <button type="button" className="dg-primary" onClick={onAction}>{action}</button>
           : <FreeForm action={action} busy={busy} submit={submit} resume={onAction} />}
       </div>

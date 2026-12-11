@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RunState } from "../hooks/useCaseRun";
 import type { CaseRecord, Tone } from "../types";
 import { riskPresentation } from "./ControlPanel";
@@ -7,37 +7,19 @@ const colors: Record<Tone, string> = { ok: "text-emerald-300", warn: "text-amber
 const flags: Record<Tone, string> = { ok: "正常", warn: "关注", high: "异常" };
 const card = "rounded-xl border border-border-dark bg-panel p-3 sm:p-4";
 
-function PhoneCall({ record, collapse }: { record: CaseRecord; collapse: boolean }) {
-  const details = useRef<HTMLDetailsElement>(null);
-  useLayoutEffect(() => {
-    if (details.current) details.current.open = !collapse;
-  }, [collapse, record.id]);
-
-  return (
-    <details ref={details} open={!collapse} className="rounded-xl border border-border-dark bg-panel">
-      <summary className="min-h-11 cursor-pointer rounded-xl px-3 py-2.5 font-semibold sm:px-4">
-        ① 原始通话 <span className="ml-1 text-xs font-normal text-textSecondary">{record.call.callId}</span>
-      </summary>
-      <div className="grid gap-3 border-t border-border-dark p-3 sm:p-4">
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <div className="flex flex-wrap gap-x-1.5"><dt className="text-textSecondary">通话 ID</dt><dd>{record.call.callId}</dd></div>
-          <div className="flex flex-wrap gap-x-1.5"><dt className="text-textSecondary">主叫</dt><dd>{record.call.caller}</dd></div>
-          <div className="flex flex-wrap gap-x-1.5"><dt className="text-textSecondary">被叫</dt><dd>{record.call.callee}</dd></div>
-        </dl>
-        <div className="grid gap-2 text-sm leading-relaxed">
-          <p className="text-xs text-textSecondary">通话内容（ASR 转写）</p>
-          {record.transcript.map(({ speaker, text }, index) => (
-            <p key={index} className="rounded-lg bg-background px-2.5 py-1.5">
-              <strong className="text-sky-300">{speaker === "agent" ? "坐席" : "客户"}：</strong>
-              {text.split(/【([^】]+)】/g).map((part, position) => position % 2
-                ? <mark key={position} className="rounded bg-amber-300/18 px-0.5 text-amber-200">{part}</mark>
-                : <Fragment key={position}>{part}</Fragment>)}
-            </p>
-          ))}
-        </div>
-      </div>
-    </details>
-  );
+function scrollToFlowIfBelow(anchor: HTMLElement | null, reducedMotion: boolean) {
+  if (!anchor || !window.matchMedia("(max-width: 899px)").matches) return;
+  let top = anchor.getBoundingClientRect().top;
+  let height = window.innerHeight;
+  if (window.parent !== window) {
+    try {
+      top += window.frameElement?.getBoundingClientRect().top ?? 0;
+      height = window.parent.innerHeight;
+    } catch {
+      // A cross-origin parent has no readable viewport geometry.
+    }
+  }
+  if (top > height * 0.7) anchor.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
 }
 
 interface Props {
@@ -72,24 +54,17 @@ export default function FlowPanel({ record, state, scrollStart, scrollAnchor }: 
     lastStart.current = scrollStart;
     autoScroll.current = true;
     last.current = null;
-    if (!window.matchMedia("(max-width: 899px)").matches || !scrollAnchor.current) return;
-    let top = scrollAnchor.current.getBoundingClientRect().top;
-    let height = window.innerHeight;
-    if (window.parent !== window) {
-      try {
-        top += window.frameElement?.getBoundingClientRect().top ?? 0;
-        height = window.parent.innerHeight;
-      } catch {
-        // A cross-origin parent has no readable viewport geometry.
-      }
-    }
-    if (top > height * 0.7) scrollAnchor.current.scrollIntoView({ block: "start", behavior: reduce() ? "auto" : "smooth" });
+    scrollToFlowIfBelow(scrollAnchor.current, reduce());
   }, [scrollStart, scrollAnchor]);
 
   useEffect(() => {
     const wasRevealing = previousPhase.current === "revealing";
     previousPhase.current = phase;
     if (!autoScroll.current || !scroller.current || !showing) return;
+    if (phase === "verdict" && !wasRevealing) {
+      // A direct verdict can create scroll space the placeholder did not have.
+      scrollToFlowIfBelow(scrollAnchor.current, reduce());
+    }
     const card = scroller.current.querySelectorAll("[data-flow-progress]");
     const newest = card[card.length - 1];
     if (!newest || last.current === newest) return;
@@ -104,7 +79,7 @@ export default function FlowPanel({ record, state, scrollStart, scrollAnchor }: 
     } else if (phase === "revealing" || wasRevealing) {
       newest.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" });
     }
-  }, [showing, phase, profileCount, analysisCount, showAnalysis]);
+  }, [showing, phase, profileCount, analysisCount, showAnalysis, scrollAnchor]);
 
   function pauseIfAway(delta: number) {
     const pane = scroller.current;
@@ -131,7 +106,6 @@ export default function FlowPanel({ record, state, scrollStart, scrollAnchor }: 
             <h2 id="dg-flow-title" className="font-semibold">分析结果</h2>
             <span className="text-xs text-textSecondary">{record ? "模拟演示" : phase === "pending_backend" ? "自定义体验" : "实时分析"}</span>
           </header>
-          {record && <PhoneCall record={record} collapse={phase !== "idle" && !(state.phase === "verdict" && !state.announce)} />}
           {phase === "idle" && <p className={`${card} text-sm text-textSecondary`}>{record ? "点击中间的「判定」，依次查看取数、分析与结论。" : "提交语音地址或通话文本后，分析结果将显示在这里。"}</p>}
           {phase === "loading" && <p className={`${card} text-sm text-textSecondary`}>取数中…</p>}
           {phase === "error" && <p role="alert" className={`${card} text-sm text-rose-300`}>{state.message}</p>}

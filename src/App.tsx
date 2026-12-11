@@ -35,6 +35,17 @@ const layout = `
   .dg-case-list { grid-template-columns: minmax(0, 1fr); }
   .dg-more { display: none; }
   .dg-control-content { display: grid; align-content: start; gap: 12px; text-align: center; }
+  .dg-control-case {
+    height: 100%;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, max-content) auto;
+    align-items: center;
+    text-align: start;
+  }
+  .dg-control-case > :is(.dg-call, .dg-primary) { grid-column: 1 / -1; }
+  .dg-call { display: flex; flex-direction: column; min-height: 0; max-height: 100%; align-self: start; }
+  .dg-call-transcript { overflow: auto; }
+  .dg-call-transcript:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -2px; }
   .dg-control-free { gap: 8px; }
   .dg-free-form { text-align: start; }
   .dg-primary {
@@ -59,7 +70,8 @@ const layout = `
     .dg-grid { grid-template: "cases control" auto "cases flow" minmax(0, 1fr) / 220px minmax(0, 1fr); }
     .dg-control { border-inline-end: 0; border-block-end: 1px solid var(--color-border-dark); }
     .dg-control-content { grid-template-columns: 64px minmax(0, 1fr) minmax(0, auto); align-items: center; text-align: start; }
-    .dg-control-content > .dg-primary { max-width: 12rem; }
+    .dg-control-case { height: auto; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto; }
+    .dg-call-transcript { max-height: min(24vh, 15rem); }
     .dg-control-free { grid-template-columns: 64px minmax(0, 1fr); }
     .dg-free-form { grid-column: 1 / -1; }
   }
@@ -73,6 +85,7 @@ const layout = `
     .dg-case-button { min-height: 56px; height: 100%; }
     .dg-reserved { display: none; }
     .dg-more { display: block; }
+    .dg-call-transcript { max-height: none; overflow: visible; }
     .dg-flow { scroll-margin-top: 12px; }
   }
 `;
