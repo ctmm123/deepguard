@@ -101,8 +101,9 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
     };
 
     return {
-      particles: createSphere(400, 120), // Increased count for finer particles
-      innerParticles: createSphere(150, 80),
+      // Leave room inside the 192px stage for perspective and the floating motion.
+      particles: createSphere(400, 84),
+      innerParticles: createSphere(150, 56),
     };
   }, []);
 
@@ -111,7 +112,7 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
       <motion.div
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="relative w-64 h-64 flex items-center justify-center"
+        className="relative flex size-48 items-center justify-center"
       >
         {/* Core deep glow */}
         <motion.div 
@@ -191,10 +192,10 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
             {Array.from({ length: 3 }).map((_, i) => (
               <motion.div
                 key={`wave-${i}`}
-                className="absolute rounded-full border border-white/20"
+                className="absolute size-full rounded-full border border-white/20"
                 style={{ borderColor: stateConfig.primary }}
-                initial={{ width: '4rem', height: '4rem', opacity: 0.8 }}
-                animate={{ width: '16rem', height: '16rem', opacity: 0 }}
+                initial={{ scale: 0.25, opacity: 0.8 }}
+                animate={{ scale: 1, opacity: 0 }}
                 transition={{
                   duration: 2,
                   repeat: Infinity,
@@ -215,7 +216,7 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="mt-10 px-5 py-2 border rounded-full text-xs font-mono font-bold uppercase tracking-[0.15em] backdrop-blur-md"
+          className="mt-2 px-3 py-1.5 border rounded-full text-xs font-mono font-bold uppercase tracking-[0.15em] backdrop-blur-md"
           style={{
             borderColor: `${stateConfig.primary}40`,
             backgroundColor: `${stateConfig.primary}10`,

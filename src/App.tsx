@@ -110,9 +110,11 @@ export default function App() {
             <div className="absolute bottom-[-10%] right-[-10%] h-[60%] w-[60%] rounded-full bg-[#6c7ae0]/10 opacity-20 blur-[100px]" />
           </div>
           <div className="qc-center-content relative z-10 flex w-full min-w-0 max-w-sm flex-col items-center">
-            <div className="qc-robot"><MochiRobot status={phase} riskLevel={result?.risk.level} mood={mood} /></div>
-            <CallNumbers caller={selectedCase?.call.caller} callee={selectedCase?.call.callee} />
-            <TranscriptPreview transcript={selectedCase?.transcript} />
+            <div className="qc-robot shrink-0"><MochiRobot status={phase} riskLevel={result?.risk.level} mood={mood} /></div>
+            <div className="qc-call-preview w-full">
+              <CallNumbers caller={selectedCase?.call.caller} callee={selectedCase?.call.callee} />
+              <TranscriptPreview transcript={selectedCase?.transcript} />
+            </div>
           </div>
           <div className="qc-actions relative z-10 flex w-full min-w-0 max-w-sm flex-col items-center space-y-3 text-center">
               <p className="min-h-[3rem] text-sm font-medium italic text-[#9ca3af]">{statusText}</p>
@@ -140,7 +142,11 @@ export default function App() {
           <ThinkingOutput steps={steps} result={result} />
         </section>
       </main>
-      {phase === AppStatus.RESULT && result && <RiskConclusion riskLevel={result.risk.level} riskLabel={result.risk.label} callId={result.callId} inputLabel={result.inputLabel} categoryLabel={result.category.label} fraudScore={result.fraud.score} onViewResult={() => setShowModal(true)} />}
+      {phase === AppStatus.RESULT && result && (
+        <div className="shrink-0 [&>div]:relative">
+          <RiskConclusion riskLevel={result.risk.level} riskLabel={result.risk.label} callId={result.callId} inputLabel={result.inputLabel} categoryLabel={result.category.label} fraudScore={result.fraud.score} onViewResult={() => setShowModal(true)} />
+        </div>
+      )}
       <AnimatePresence>{showModal && result && <ResultModal result={result} onClose={() => setShowModal(false)} />}</AnimatePresence>
       <div className="pointer-events-none fixed inset-0 z-[-1] opacity-[0.03]" style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 0)", backgroundSize: "40px 40px" }} />
     </div>
