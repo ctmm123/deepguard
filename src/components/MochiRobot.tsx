@@ -1,30 +1,30 @@
-import { motion, AnimatePresence } from "motion/react";
-import { AppStatus, RiskLevel, Mood } from "../types";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { RiskLevel, type Mood } from "../types";
 import { Mic, ShieldCheck, AlertTriangle, ShieldAlert, Activity } from "lucide-react";
 import { useMemo } from "react";
 
 interface MochiRobotProps {
-  status: AppStatus;
+  state: "idle" | "analyzing" | "result";
+  compact?: boolean;
   riskLevel?: RiskLevel | null;
   mood?: Mood;
 }
 
-export default function MochiRobot({ status, riskLevel, mood = "thinking" }: MochiRobotProps) {
+export default function MochiRobot({ state, riskLevel, compact = false, mood = "thinking" }: MochiRobotProps) {
+  const reduced = useReducedMotion();
   const stateConfig = useMemo(() => {
-    // If not idle and not result, it's analyzing
-    if (status !== AppStatus.IDLE && status !== AppStatus.RESULT) {
+    if (state === "analyzing") {
       return {
         id: 'analyzing',
         primary: "#8b5cf6", // purple
         secondary: "#22d3ee", // cyan
         glow: "rgba(139, 92, 246, 0.6)",
         icon: Activity,
-        label: 'SYSTEM: ANALYZING',
         animationSpeed: 2
       };
     }
 
-    if (status === AppStatus.RESULT) {
+    if (state === "result") {
       switch (riskLevel) {
         case RiskLevel.LOW: 
           return {
@@ -33,7 +33,6 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
             secondary: "#34d399",
             glow: "rgba(16, 185, 129, 0.4)",
             icon: ShieldCheck,
-            label: 'VERIFIED: SAFE',
             animationSpeed: 8
           };
         case RiskLevel.MEDIUM: 
@@ -43,7 +42,6 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
             secondary: "#fbbf24",
             glow: "rgba(245, 158, 11, 0.4)",
             icon: AlertTriangle,
-            label: 'WATCH: ANOMALY',
             animationSpeed: 4
           };
         case RiskLevel.HIGH: 
@@ -53,7 +51,6 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
             secondary: "#f87171",
             glow: "rgba(239, 68, 68, 0.6)",
             icon: ShieldAlert,
-            label: 'ALARM: CRITICAL RISK',
             animationSpeed: 1.5
           };
         default: 
@@ -63,7 +60,6 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
             secondary: "#34d399",
             glow: "rgba(16, 185, 129, 0.4)",
             icon: ShieldCheck,
-            label: 'VERIFIED: SAFE',
             animationSpeed: 8
           };
       }
@@ -75,10 +71,9 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
       secondary: "#38bdf8",
       glow: "rgba(14, 165, 233, 0.4)",
       icon: Mic,
-      label: 'PIPELINE: IDLE',
       animationSpeed: 12
     };
-  }, [status, riskLevel]);
+  }, [state, riskLevel]);
 
   const Icon = stateConfig.icon;
 
@@ -106,12 +101,22 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
     };
   }, []);
 
+  if (compact) {
+    return (
+      <div aria-hidden="true" data-robot-state={stateConfig.id} data-mood={mood}
+        className="grid size-16 shrink-0 place-items-center rounded-full border"
+        style={{ borderColor: stateConfig.primary, backgroundColor: `${stateConfig.primary}16`, boxShadow: `0 0 16px ${stateConfig.glow}` }}>
+        <Icon size={24} color={stateConfig.primary} />
+      </div>
+    );
+  }
+
   return (
-    <div className="relative flex flex-col items-center justify-center">
+    <div aria-hidden="true" data-robot-state={stateConfig.id} data-mood={mood} className="relative flex flex-col items-center justify-center">
       <motion.div
-        animate={{ y: [0, -10, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="relative w-64 h-64 flex items-center justify-center"
+        animate={reduced ? { y: 0 } : { y: [0, -10, 0] }}
+        transition={{ duration: 4, repeat: reduced ? 0 : Infinity, ease: "easeInOut" }}
+        className="relative h-64 w-full max-w-64 flex items-center justify-center"
       >
         {/* Core deep glow */}
         <motion.div 
@@ -126,8 +131,8 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
           <motion.div 
             className="absolute w-full h-full flex items-center justify-center"
             style={{ transformStyle: 'preserve-3d' }}
-            animate={{ rotateX: [0, 360], rotateY: [0, 360] }}
-            transition={{ duration: stateConfig.animationSpeed * 10, repeat: Infinity, ease: "linear" }}
+            animate={reduced ? { rotateX: 0, rotateY: 0 } : { rotateX: [0, 360], rotateY: [0, 360] }}
+            transition={{ duration: stateConfig.animationSpeed * 10, repeat: reduced ? 0 : Infinity, ease: "linear" }}
           >
             {particles.map((p, i) => (
               <div
@@ -149,8 +154,8 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
           <motion.div 
             className="absolute w-full h-full flex items-center justify-center"
             style={{ transformStyle: 'preserve-3d' }}
-            animate={{ rotateX: [360, 0], rotateY: [0, 360], rotateZ: [0, 180] }}
-            transition={{ duration: stateConfig.animationSpeed * 6, repeat: Infinity, ease: "linear" }}
+            animate={reduced ? { rotateX: 0, rotateY: 0, rotateZ: 0 } : { rotateX: [360, 0], rotateY: [0, 360], rotateZ: [0, 180] }}
+            transition={{ duration: stateConfig.animationSpeed * 6, repeat: reduced ? 0 : Infinity, ease: "linear" }}
           >
             {innerParticles.map((p, i) => (
               <div
@@ -175,18 +180,18 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
            <AnimatePresence mode="wait">
              <motion.div
                key={stateConfig.id}
-               initial={{ scale: 0, opacity: 0, rotate: -90 }}
+               initial={reduced ? false : { scale: 0, opacity: 0, rotate: -90 }}
                animate={{ scale: 1, opacity: 1, rotate: 0 }}
-               exit={{ scale: 0, opacity: 0, rotate: 90 }}
+               exit={reduced ? undefined : { scale: 0, opacity: 0, rotate: 90 }}
                transition={{ type: "spring", stiffness: 200, damping: 20 }}
              >
-                <Icon size={24} color={stateConfig.primary} className={stateConfig.id === 'analyzing' ? 'animate-pulse' : ''} />
+                <Icon size={24} color={stateConfig.primary} className={stateConfig.id === 'analyzing' && !reduced ? 'animate-pulse' : ''} />
              </motion.div>
            </AnimatePresence>
         </div>
 
         {/* Sound waves pulsing from center when analyzing */}
-        {stateConfig.id === 'analyzing' && (
+        {stateConfig.id === 'analyzing' && !reduced && (
           <div className="absolute inset-0 z-0 flex items-center justify-center">
             {Array.from({ length: 3 }).map((_, i) => (
               <motion.div
@@ -208,32 +213,6 @@ export default function MochiRobot({ status, riskLevel, mood = "thinking" }: Moc
 
       </motion.div>
 
-      {/* Modern Status Tag */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={stateConfig.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="mt-10 px-5 py-2 border rounded-full text-xs font-mono font-bold uppercase tracking-[0.15em] backdrop-blur-md"
-          style={{
-            borderColor: `${stateConfig.primary}40`,
-            backgroundColor: `${stateConfig.primary}10`,
-            color: stateConfig.primary,
-            boxShadow: `0 0 20px ${stateConfig.glow}`
-          }}
-        >
-          <div className="flex items-center gap-2">
-            {stateConfig.id === 'analyzing' && (
-               <span className="relative flex h-2 w-2">
-                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: stateConfig.primary }}></span>
-                 <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: stateConfig.primary }}></span>
-               </span>
-            )}
-            {stateConfig.label}
-          </div>
-        </motion.div>
-      </AnimatePresence>
     </div>
   );
 }
