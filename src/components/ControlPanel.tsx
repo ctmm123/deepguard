@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { ArrowRight } from "lucide-react";
 import MochiRobot from "./MochiRobot";
 import FreeForm from "./FreeForm";
 import type { RunState } from "../hooks/useCaseRun";
@@ -28,20 +29,39 @@ export default function ControlPanel({ record, state, compact, pending, onAction
   const presentation = verdict && riskPresentation[verdict.level];
   const busy = state.phase === "loading" || state.phase === "revealing";
   const action = actions[state.phase] ?? (record ? "判定" : "开始分析");
+  const actionStyle = state.phase === "error" ? "dg-action-secondary dg-action-retry"
+    : busy || verdict ? "dg-action-secondary" : "dg-primary";
   const status = state.phase === "loading" ? "取数中…" : state.phase === "revealing" ? "判定进行中…"
     : state.phase === "error" ? "判定遇到问题" : verdict ? "判定完成"
     : record ? "待判定通话" : pending ? "自定义体验待接入" : "输入通话后开始分析";
+  const markedTurns = record?.transcript.filter(({ text }) => /【[^】]+】/.test(text)).length ?? 0;
+  const visibleTurns = state.phase === "verdict" ? markedTurns
+    : state.phase === "revealing" && state.showAnalysis
+      ? Math.ceil(markedTurns * (state.analyses + 1) / (state.body.analysis.length + 2)) : 0;
+  let markedTurn = 0;
   const sourceName = record ? `案例${record.title.split(" · ")[0].slice(2)}` : "自定义体验";
 
+  const actionBar = (
+    <div className="dg-action-bar">
+      {busy && <span className="dg-action-status">{status}</span>}
+      <button type={record || busy ? "button" : "submit"} className={actionStyle}
+        onClick={record || busy ? onAction : undefined}>{action}</button>
+    </div>
+  );
+
   return (
-    <section className="dg-control custom-scrollbar bg-background px-3 py-3" aria-labelledby="dg-control-title">
-      <h2 id="dg-control-title" className="sr-only">判定</h2>
-      <div className={`dg-control-content ${record ? "dg-control-case" : "dg-control-free"}`}>
-        <MochiRobot compact={compact || Boolean(record)} state={busy ? "analyzing" : verdict ? "result" : "idle"} riskLevel={presentation?.risk} mood={presentation?.mood} />
-        <div className="dg-source min-w-0">
-          <p className="font-semibold">{record?.title ?? "自定义体验"}</p>
-          <p className="text-xs leading-relaxed text-textSecondary">{status}</p>
-          {verdict && <p aria-hidden="true" className={`dg-badge mt-1 text-sm font-semibold ${presentation.color}`}>{verdict.level} · {verdict.score} / 100</p>}
+    <section className="dg-control bg-background px-3 pb-3 pt-2" aria-labelledby="dg-control-title">
+      <header className="dg-column-heading">
+        <h2 id="dg-control-title"><span aria-hidden="true" className="dg-step">02</span>通话与判定</h2>
+      </header>
+      <div className={`dg-control-content ${record ? "" : "dg-control-free custom-scrollbar"}`}>
+        <div className="dg-core">
+          <MochiRobot compact={compact} state={busy ? "analyzing" : verdict ? "result" : "idle"} riskLevel={presentation?.risk} mood={presentation?.mood} />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{record?.title ?? "自定义体验"}</p>
+            <p className="mt-1 text-xs leading-relaxed text-textSecondary">{status}</p>
+            {verdict && <p aria-hidden="true" className={`dg-badge mt-1 text-sm font-semibold ${presentation.color}`}>{verdict.level} · <span className="font-mono">{verdict.score} / 100</span></p>}
+          </div>
         </div>
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {state.phase === "verdict" && state.announce
@@ -52,29 +72,41 @@ export default function ControlPanel({ record, state, compact, pending, onAction
         {record && (
           <section key={record.id} className="dg-call rounded-xl border border-border-dark bg-panel" aria-labelledby="dg-call-title">
             <div className="grid gap-2 p-3">
-              <h3 id="dg-call-title" className="font-semibold">① 原始通话</h3>
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1 text-sm">
-                <dt className="text-textSecondary">通话 ID</dt><dd>{record.call.callId}</dd>
-                <dt className="text-textSecondary">主叫</dt><dd>{record.call.caller}</dd>
-                <dt className="text-textSecondary">被叫</dt><dd>{record.call.callee}</dd>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                <h3 id="dg-call-title" className="text-sm font-semibold">原始通话</h3>
+                <p className="text-xs text-textSecondary">通话 ID <span className="font-mono">{record.call.callId}</span></p>
+              </div>
+              <dl className="dg-call-route text-sm">
+                <div>
+                  <dt className="text-xs text-textSecondary">主叫</dt>
+                  <dd className="font-mono text-xs sm:text-sm">{record.call.caller}</dd>
+                </div>
+                <ArrowRight size={16} aria-hidden="true" className="text-secondary" />
+                <div>
+                  <dt className="text-xs text-textSecondary">被叫</dt>
+                  <dd className="font-mono text-xs sm:text-sm">{record.call.callee}</dd>
+                </div>
               </dl>
               <p id="dg-transcript-title" className="text-xs text-textSecondary">通话内容（ASR 转写）</p>
             </div>
             <div className="dg-call-transcript custom-scrollbar grid gap-2 px-3 pb-3 text-sm leading-relaxed"
               role="region" aria-labelledby="dg-transcript-title" tabIndex={0}>
-              {record.transcript.map(({ speaker, text }, index) => (
-                <p key={index} className="rounded-lg bg-background px-2.5 py-1.5">
-                  <strong className="text-sky-300">{speaker === "agent" ? "坐席" : "客户"}：</strong>
-                  {text.split(/【([^】]+)】/g).map((part, position) => position % 2
-                    ? <mark key={position} className="rounded bg-amber-300/18 px-0.5 text-amber-200">{part}</mark>
-                    : <Fragment key={position}>{part}</Fragment>)}
-                </p>
-              ))}
+              {record.transcript.map(({ speaker, text }, index) => {
+                const parts = text.split(/【([^】]+)】/g);
+                const highlighted = parts.length > 1 && ++markedTurn <= visibleTurns;
+                return (
+                  <p key={index} className="rounded-lg bg-background px-2.5 py-1.5">
+                    <strong className="text-secondary">{speaker === "agent" ? "坐席" : "客户"}：</strong>
+                    {parts.map((part, position) => position % 2 && highlighted
+                      ? <mark key={position} className="dg-evidence">{part}</mark>
+                      : <Fragment key={position}>{part}</Fragment>)}
+                  </p>
+                );
+              })}
             </div>
           </section>
         )}
-        {record ? <button type="button" className="dg-primary" onClick={onAction}>{action}</button>
-          : <FreeForm action={action} busy={busy} submit={submit} resume={onAction} />}
+        {record ? actionBar : <FreeForm busy={busy} submit={submit}>{actionBar}</FreeForm>}
       </div>
     </section>
   );

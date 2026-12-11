@@ -16,9 +16,9 @@ export default function MochiRobot({ state, riskLevel, compact = false, mood = "
     if (state === "analyzing") {
       return {
         id: 'analyzing',
-        primary: "#8b5cf6", // purple
+        primary: "#829bff",
         secondary: "#22d3ee", // cyan
-        glow: "rgba(139, 92, 246, 0.6)",
+        glow: "rgba(91, 124, 250, 0.5)",
         icon: Activity,
         animationSpeed: 2
       };
@@ -67,9 +67,9 @@ export default function MochiRobot({ state, riskLevel, compact = false, mood = "
 
     return {
       id: 'idle',
-      primary: "#0ea5e9", // sky blue
-      secondary: "#38bdf8",
-      glow: "rgba(14, 165, 233, 0.4)",
+      primary: "#a4b5ff",
+      secondary: "#6d8afa",
+      glow: "rgba(91, 124, 250, 0.35)",
       icon: Mic,
       animationSpeed: 12
     };
@@ -96,15 +96,15 @@ export default function MochiRobot({ state, riskLevel, compact = false, mood = "
     };
 
     return {
-      particles: createSphere(400, 120), // Increased count for finer particles
-      innerParticles: createSphere(150, 80), 
+      particles: createSphere(240, 53),
+      innerParticles: createSphere(90, 34),
     };
   }, []);
 
   if (compact) {
     return (
       <div aria-hidden="true" data-robot-state={stateConfig.id} data-mood={mood}
-        className="grid size-16 shrink-0 place-items-center rounded-full border"
+        className="grid size-12 shrink-0 place-items-center rounded-full border"
         style={{ borderColor: stateConfig.primary, backgroundColor: `${stateConfig.primary}16`, boxShadow: `0 0 16px ${stateConfig.glow}` }}>
         <Icon size={24} color={stateConfig.primary} />
       </div>
@@ -112,15 +112,15 @@ export default function MochiRobot({ state, riskLevel, compact = false, mood = "
   }
 
   return (
-    <div aria-hidden="true" data-robot-state={stateConfig.id} data-mood={mood} className="relative flex flex-col items-center justify-center">
+    <div aria-hidden="true" data-robot-state={stateConfig.id} data-mood={mood} className="relative flex shrink-0 flex-col items-center justify-center">
       <motion.div
-        animate={reduced ? { y: 0 } : { y: [0, -10, 0] }}
+        animate={reduced ? { y: 0 } : { y: [0, -4, 0] }}
         transition={{ duration: 4, repeat: reduced ? 0 : Infinity, ease: "easeInOut" }}
-        className="relative h-64 w-full max-w-64 flex items-center justify-center"
+        className="relative size-28 flex items-center justify-center"
       >
         {/* Core deep glow */}
         <motion.div 
-          className="absolute inset-0 rounded-full blur-[50px] opacity-40 mix-blend-screen transition-colors duration-1000"
+          className="absolute inset-0 rounded-full blur-2xl opacity-25 mix-blend-screen transition-colors duration-1000"
           style={{ backgroundColor: stateConfig.primary }}
         />
 
@@ -176,7 +176,7 @@ export default function MochiRobot({ state, riskLevel, compact = false, mood = "
         </div>
 
         {/* Center Microphone / Icon Node */}
-        <div className="absolute z-20 w-16 h-16 rounded-full bg-[#0a0e1a]/80 backdrop-blur-md flex items-center justify-center border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.6)]">
+        <div className="absolute z-20 size-10 rounded-full bg-background/80 backdrop-blur-md flex items-center justify-center border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.6)]">
            <AnimatePresence mode="wait">
              <motion.div
                key={stateConfig.id}
@@ -196,10 +196,10 @@ export default function MochiRobot({ state, riskLevel, compact = false, mood = "
             {Array.from({ length: 3 }).map((_, i) => (
               <motion.div
                 key={`wave-${i}`}
-                className="absolute rounded-full border border-white/20"
+                className="absolute size-10 rounded-full border"
                 style={{ borderColor: stateConfig.primary }}
-                initial={{ width: '4rem', height: '4rem', opacity: 0.8 }}
-                animate={{ width: '16rem', height: '16rem', opacity: 0 }}
+                initial={{ scale: 1, opacity: 0.65 }}
+                animate={{ scale: 2.8, opacity: 0 }}
                 transition={{
                   duration: 2,
                   repeat: Infinity,

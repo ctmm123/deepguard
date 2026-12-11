@@ -1,12 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { AnalysisInputMode, FreeInput } from "../types";
 import { sampleInputs } from "../lib/mock-data";
 
 interface Props {
-  action: string;
   busy: boolean;
   submit: (input: FreeInput) => void;
-  resume: () => void;
+  children: ReactNode;
 }
 
 function validAudioUrl(value: string) {
@@ -21,7 +20,7 @@ function validNumber(value: string) {
   return !value || (/^[\d+()\s-]{5,24}$/.test(value) && value.replace(/\D/g, "").length >= 5);
 }
 
-export default function FreeForm({ action, busy, submit, resume }: Props) {
+export default function FreeForm({ busy, submit, children }: Props) {
   const [mode, setMode] = useState<AnalysisInputMode>("audio");
   const [values, setValues] = useState({ audio: "", text: "" });
   const [caller, setCaller] = useState("");
@@ -31,10 +30,7 @@ export default function FreeForm({ action, busy, submit, resume }: Props) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) {
-      resume();
-      return;
-    }
+    if (busy) return;
     const value = values[mode].trim();
     if (!value) {
       setError(mode === "audio" ? "请粘贴语音文件 URL，或点击「使用示例」填入样例。" : "请粘贴通话文本，或点击「使用示例」填入样例。");
@@ -59,7 +55,7 @@ export default function FreeForm({ action, busy, submit, resume }: Props) {
         <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="输入方式">
           {(["audio", "text"] as const).map(option => (
             <button type="button" key={option} aria-pressed={mode === option}
-              className="min-h-11 rounded-lg border border-border-dark px-2 text-sm aria-pressed:border-sky-400 aria-pressed:bg-sky-500/12"
+              className="dg-selectable min-h-11 rounded-lg border border-border-dark px-2 text-sm"
               onClick={() => { setMode(option); setError(""); }}>
               {option === "audio" ? "语音地址" : "通话文本"}
             </button>
@@ -76,11 +72,11 @@ export default function FreeForm({ action, busy, submit, resume }: Props) {
           <input className={fieldStyle} type="tel" autoComplete="off" aria-label="主叫号码（选填）" placeholder="主叫（选填）" value={caller} onChange={event => { setCaller(event.target.value); setError(""); }} />
           <input className={fieldStyle} type="tel" autoComplete="off" aria-label="被叫号码（选填）" placeholder="被叫（选填）" value={callee} onChange={event => { setCallee(event.target.value); setError(""); }} />
         </div>
-        <button type="button" className="min-h-11 justify-self-start rounded-lg px-2 text-sm text-sky-300 hover:bg-card"
+        <button type="button" className="min-h-11 justify-self-start rounded-lg px-2 text-sm text-secondary hover:bg-card"
           onClick={() => { setValues({ ...values, [mode]: sampleInputs[mode] }); setError(""); }}>使用示例</button>
       </fieldset>
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
-      <button type="submit" className="dg-primary w-full">{action}</button>
+      {children}
     </form>
   );
 }
