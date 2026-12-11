@@ -154,19 +154,11 @@
     .live-demo .section-head, .live-demo .eyebrow, .live-demo .demo-disclaimer { max-width: 1200px; margin-inline: auto; }
     #experience, #live-demo-input { scroll-margin-top: calc(var(--nav-height) + 14px); }
     .demo-frame-wrap { overflow: hidden; border: 1px solid #334679; border-radius: 18px; background: #0d152a; box-shadow: 0 28px 64px rgba(30,51,111,.22); }
-    .demo-window-bar { background: #162241; border-bottom-color: #2a385b; }
-    .demo-window-bar .window-label { color: #f0f3ff; letter-spacing: .05em; }
-    .demo-window-bar .window-brand { text-transform: uppercase; }
-    .demo-window-bar .window-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .demo-window-bar .window-right { display: flex; align-items: center; gap: 8px; color: #bac8ed; white-space: nowrap; }
-    .demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #93aaff; box-shadow: 0 0 0 3px rgba(120,148,255,.16); }
-    .demo-frame { display: block; width: 100%; height: clamp(760px, 86vh, 900px); border: 0; background: #0d152a; }
+    .demo-frame { display: block; width: 100%; height: clamp(720px, 100vh, 900px); border: 0; background: #0d152a; }
     .demo-frame[hidden] { display: none; }
     .demo-placeholder:not([hidden]) { display: grid; place-items: center; min-height: 320px; padding: 48px 24px; color: #bac8ed; font-size: 14px; text-align: center; line-height: 1.8; }
     @media (max-width: 899px) {
       .live-demo > .wrap { width: calc(100% - 32px); }
-      .demo-window-bar { padding-inline: 12px; }
-      .demo-window-bar .window-brand { display: none; }
     }
     .demo-disclaimer { margin: 14px 0 0; color: #62708a; font-size: 12px; line-height: 1.7; }
     .scenarios { background: #f6f8fc; }
@@ -450,13 +442,6 @@
         </div>
         <div id="experience">
           <div class="demo-frame-wrap" id="live-demo-input">
-            <div class="window-bar demo-window-bar">
-              <div class="window-left">
-                <span class="window-label window-brand" data-brand>DeepGuard</span>
-                <span class="window-label">多维度质检工作台</span>
-              </div>
-              <span class="window-right"><span class="demo-dot" aria-hidden="true"></span><span data-demo-label>模拟交互</span></span>
-            </div>
             <div class="demo-placeholder" id="demo-placeholder" hidden></div>
             <iframe class="demo-frame" id="demo-frame" title="DeepGuard 语音风控功能体验" loading="lazy" allowfullscreen></iframe>
           </div>
@@ -492,15 +477,12 @@
      *   - 相对路径，如 "./demo/?embed=1"（体验台与本官网同域部署时）
      *   - 绝对地址，如 "https://demo.example.com/?embed=1"（独立域名部署时）
      *   填 "" 时官网显示"体验台正在接入"占位，不再加载任何体验台。
-     * demoLabel
-     *   体验区右上角状态标签文字，如 "模拟交互" / "在线体验"。
      * demoNotice
      *   体验台下方说明文字；接入真实环境后请同步修改口径。
      * ============================================================
      */
     window.DEEPGUARD_CONFIG = {
       demoUrl: "./demo/?embed=1",
-      demoLabel: "模拟交互",
       demoNotice: "当前体验使用模拟数据，分析结果仅用于展示页面交互，不构成真实风险判断。",
       demoPending: "体验台正在接入，敬请期待。"
     };
@@ -520,9 +502,6 @@
         demoPlaceholder.hidden = false;
         demoPlaceholder.textContent = dgConfig.demoPending || '体验台正在接入，敬请期待。';
       }
-    }
-    if (dgConfig.demoLabel) {
-      document.querySelectorAll('[data-demo-label]').forEach(function (node) { node.textContent = dgConfig.demoLabel; });
     }
     if (dgConfig.demoNotice) {
       document.querySelectorAll('[data-demo-notice]').forEach(function (node) { node.textContent = dgConfig.demoNotice; });
