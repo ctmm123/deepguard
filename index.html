@@ -159,20 +159,7 @@
     .experience-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
     .experience-top strong { font-size: 15px; }
     .experience-top span { color: #8b98ac; font-size: 11px; }
-    .case-view[hidden] { display: none; }
-    .transcript { display: grid; gap: 11px; margin: 23px 0; }
-    .transcript-line { display: grid; grid-template-columns: 51px 46px 1fr; gap: 12px; align-items: start; font-size: 13px; line-height: 1.7; }
-    .transcript-line time { color: #9aa5b7; font-size: 11px; padding-top: 2px; }
-    .speaker { color: #7c899e; font-weight: 750; }
-    .transcript-line p { margin: 0; color: #36445c; }
     mark { color: #b9354f; background: #fff0f3; border-radius: 3px; padding: 1px 3px; }
-    .result-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 19px; border-top: 1px solid var(--line); }
-    .result-label { color: #8996a9; font-size: 11px; margin-right: 5px; }
-    .result-pill { padding: 7px 10px; color: #3654ce; background: #edf0ff; border-radius: 5px; font-size: 11px; font-weight: 700; }
-    .result-pill.danger { color: #bb3a51; background: #fff0f2; }
-    .result-pill.safe { color: #14856b; background: #eaf8f3; }
-    .result-summary { margin: 18px 0 0; color: #526079; font-size: 12px; line-height: 1.75; }
-    .experience-note { margin: 15px 0 0; color: #8895a9; font-size: 11px; }
     .live-demo { background: linear-gradient(180deg, #f5f7fc 0%, #eef2fb 100%); color: var(--ink); scroll-margin-top: calc(var(--nav-height) + 12px); }
     .live-demo .eyebrow { color: var(--brand-dark); }
     .live-demo .section-copy { color: var(--muted); }
@@ -241,7 +228,6 @@
       .window-content { padding: 16px; }
       .evidence-row { grid-template-columns: 22px 1fr; }
       .step-value { grid-column: 2; }
-      .transcript-line { grid-template-columns: 44px 36px 1fr; gap: 6px; font-size: 12px; }
       .decision-strip { display: block; }
       .decision-strip a { display: block; margin-top: 6px; }
     }
@@ -311,7 +297,6 @@
       .js .ai-report-metric[data-reveal] { transform: translateY(16px); }
 
       /* 案例切换：转写行错峰淡入 */
-      .js .case-view:not([hidden]) .transcript-line { animation: dg-rise 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
     }
 
     @keyframes dg-rise { to { opacity: 1; transform: none; } }
@@ -536,7 +521,7 @@
         <div class="section-head">
           <div data-reveal>
             <h2 id="live-demo-title" class="section-title">先看案例，再体验分析流程</h2>
-            <p class="section-copy">先切换模拟案例，了解通话内容与风险结论（含 6 个多维度质检对照案例）；再在下方粘贴语音 URL 或通话文本，体验分析过程。</p>
+            <p class="section-copy">先从 6 个多维度质检案例中选择一个，了解通话内容与风险结论；再在下方粘贴语音 URL 或通话文本，体验分析过程。</p>
           </div>
           <span class="demo-status"><span class="demo-dot"></span><span data-demo-label>模拟交互</span></span>
         </div>
@@ -544,85 +529,62 @@
           <div class="experience-aside">
             <h3 id="experience-cases-title">选择模拟场景</h3><p>点击案例，查看转写内容与模型给出的风险结论。</p>
             <div class="case-list" role="group" aria-labelledby="experience-cases-title">
-              <button class="case-button active" type="button" data-case-button="safe" aria-pressed="true"><strong>日常业务咨询</strong><small>普通服务通话示例</small></button>
-              <button class="case-button" type="button" data-case-button="risk" aria-pressed="false"><strong>疑似冒充客服</strong><small>需进一步核对的示例</small></button>
-              <button class="case-button" type="button" data-case-button="multi" data-qc-case="0" aria-pressed="false"><strong>质检一 · 违规话术</strong><small>老号与老企业外呼</small></button>
-              <button class="case-button" type="button" data-case-button="multi" data-qc-case="1" aria-pressed="false"><strong>质检二 · 异地群呼</strong><small>新号与新企业</small></button>
-              <button class="case-button" type="button" data-case-button="multi" data-qc-case="2" aria-pressed="false"><strong>质检三 · 经营范围</strong><small>软件企业推介体检</small></button>
-              <button class="case-button" type="button" data-case-button="multi" data-qc-case="3" aria-pressed="false"><strong>质检四 · 短时探号</strong><small>7 秒通话</small></button>
-              <button class="case-button" type="button" data-case-button="multi" data-qc-case="4" aria-pressed="false"><strong>质检五 · 多项异常</strong><small>画像、内容与行为</small></button>
-              <button class="case-button" type="button" data-case-button="multi" data-qc-case="5" aria-pressed="false"><strong>质检六 · 正常回访</strong><small>老客户回访对照</small></button>
+              <button class="case-button active" type="button" data-qc-case="0" aria-pressed="true"><strong>质检一 · 违规话术</strong><small>老号与老企业外呼</small></button>
+              <button class="case-button" type="button" data-qc-case="1" aria-pressed="false"><strong>质检二 · 异地群呼</strong><small>新号与新企业</small></button>
+              <button class="case-button" type="button" data-qc-case="2" aria-pressed="false"><strong>质检三 · 经营范围</strong><small>软件企业推介体检</small></button>
+              <button class="case-button" type="button" data-qc-case="3" aria-pressed="false"><strong>质检四 · 短时探号</strong><small>7 秒通话</small></button>
+              <button class="case-button" type="button" data-qc-case="4" aria-pressed="false"><strong>质检五 · 多项异常</strong><small>画像、内容与行为</small></button>
+              <button class="case-button" type="button" data-qc-case="5" aria-pressed="false"><strong>质检六 · 正常回访</strong><small>老客户回访对照</small></button>
             </div>
           </div>
           <div class="experience-main">
             <div class="experience-top"><strong>通话内容与分析线索</strong><span>示意结果 · 非真实检测</span></div>
-            <div class="case-view" data-case-view="safe">
-              <div class="transcript">
-                <div class="transcript-line" style="--i:0"><time>00:04</time><span class="speaker">主叫</span><p>您好，我想了解一下套餐变更的办理方式。</p></div>
-                <div class="transcript-line" style="--i:1"><time>00:11</time><span class="speaker">被叫</span><p>可以通过官方应用查看可选套餐，也可以到营业厅办理。</p></div>
-                <div class="transcript-line" style="--i:2"><time>00:19</time><span class="speaker">主叫</span><p>好的，我先在应用里确认一下，谢谢。</p></div>
-              </div>
-              <div class="result-row"><span class="result-label">示意线索</span><span class="result-pill">常规业务问答</span><span class="result-pill safe">未见明显高风险话术</span></div>
-              <p class="result-summary">模型综合判定为低风险通话，未见明显涉诈意图；后续如何处理由业务系统决定。</p>
-            </div>
-            <div class="case-view" data-case-view="risk" hidden>
-              <div class="transcript">
-                <div class="transcript-line" style="--i:0"><time>00:03</time><span class="speaker">主叫</span><p>您好，我是平台客服，您有一笔订单出现异常。</p></div>
-                <div class="transcript-line" style="--i:1"><time>00:12</time><span class="speaker">主叫</span><p>请您<mark>提供验证码</mark>，否则账户可能马上被冻结。</p></div>
-                <div class="transcript-line" style="--i:2"><time>00:20</time><span class="speaker">被叫</span><p>我先通过官方渠道核实一下。</p></div>
-              </div>
-              <div class="result-row"><span class="result-label">示意线索</span><span class="result-pill danger">索要验证码</span><span class="result-pill danger">制造紧迫感</span><span class="result-pill">身份待核实</span></div>
-              <p class="result-summary">模型综合判定为高风险：疑似冒充客服诱导提供验证码；结论供业务系统与复核人员参考，页面示意不构成真实风险判定。</p>
-            </div>
-            <div class="case-view" data-case-view="multi" hidden>
-              <div class="qc">
-                <p class="qc-intro">一通电话，先取号码与企业画像数据，再做内容类目与通话行为分析，最后交叉判定风险——三步给出可解释的结论。</p>
-                <ol class="qc-steps">
-                  <li>步骤一 · 取数：7 项画像指标</li>
-                  <li>步骤二 · 分析：类目识别 + 通话行为</li>
-                  <li>步骤三 · 判定：通话风险</li>
-                </ol>
-                <h3 class="qc-title" id="qc-title"></h3>
-                <p class="qc-subtitle" id="qc-subtitle"></p>
-                <div class="qc-cols">
-                  <div>
-                    <section class="qc-card" aria-labelledby="qc-input-title">
-                      <h4 id="qc-input-title">原始通话数据</h4>
-                      <dl class="qc-fields">
-                        <div><dt>通话 ID</dt><dd id="qc-call-id"></dd></div>
-                        <div><dt>主叫号码</dt><dd id="qc-caller"></dd></div>
-                        <div><dt>被叫号码</dt><dd id="qc-callee"></dd></div>
-                      </dl>
-                      <div class="qc-transcript">
-                        <p class="qc-caption">通话内容（ASR 转写）</p>
-                        <div id="qc-script"></div>
-                      </div>
-                    </section>
-                    <div class="qc-actions">
-                      <button class="button button-primary" type="button" id="qc-analyze">判定</button>
-                      <span class="qc-hint" id="qc-hint"></span>
+            <div class="qc">
+              <p class="qc-intro">一通电话，先取号码与企业画像数据，再做内容类目与通话行为分析，最后交叉判定风险——三步给出可解释的结论。</p>
+              <ol class="qc-steps">
+                <li>步骤一 · 取数：7 项画像指标</li>
+                <li>步骤二 · 分析：类目识别 + 通话行为</li>
+                <li>步骤三 · 判定：通话风险</li>
+              </ol>
+              <h3 class="qc-title" id="qc-title"></h3>
+              <p class="qc-subtitle" id="qc-subtitle"></p>
+              <div class="qc-cols">
+                <div>
+                  <section class="qc-card" aria-labelledby="qc-input-title">
+                    <h4 id="qc-input-title">原始通话数据</h4>
+                    <dl class="qc-fields">
+                      <div><dt>通话 ID</dt><dd id="qc-call-id"></dd></div>
+                      <div><dt>主叫号码</dt><dd id="qc-caller"></dd></div>
+                      <div><dt>被叫号码</dt><dd id="qc-callee"></dd></div>
+                    </dl>
+                    <div class="qc-transcript">
+                      <p class="qc-caption">通话内容（ASR 转写）</p>
+                      <div id="qc-script"></div>
                     </div>
-                  </div>
-                  <div class="qc-flow" id="qc-flow">
-                    <p class="qc-card qc-placeholder" id="qc-placeholder">等待判定 · 点击『判定』按钮开始</p>
-                    <button class="button qc-skip" type="button" id="qc-skip" hidden>跳过，直接看结果</button>
-                    <section class="qc-card" id="qc-step-one" aria-labelledby="qc-metrics-title" hidden>
-                      <h4 id="qc-metrics-title">取数 · 7 项画像指标</h4>
-                      <div class="qc-metrics" id="qc-metrics"></div>
-                    </section>
-                    <section class="qc-card" id="qc-step-two" aria-labelledby="qc-analysis-title" hidden>
-                      <h4 id="qc-analysis-title">分析 · 类目识别与通话行为</h4>
-                      <div class="qc-analysis" id="qc-analysis"></div>
-                    </section>
-                    <div id="qc-result" role="status" tabindex="-1"></div>
+                  </section>
+                  <div class="qc-actions">
+                    <button class="button button-primary" type="button" id="qc-analyze">判定</button>
+                    <span class="qc-hint" id="qc-hint"></span>
                   </div>
                 </div>
-                <p class="qc-note">以上为模拟演示数据，企业、号码与通话文本均为虚构，不构成真实风险判断</p>
+                <div class="qc-flow" id="qc-flow">
+                  <p class="qc-card qc-placeholder" id="qc-placeholder">等待判定 · 点击『判定』按钮开始</p>
+                  <button class="button qc-skip" type="button" id="qc-skip" hidden>跳过，直接看结果</button>
+                  <section class="qc-card" id="qc-step-one" aria-labelledby="qc-metrics-title" hidden>
+                    <h4 id="qc-metrics-title">取数 · 7 项画像指标</h4>
+                    <div class="qc-metrics" id="qc-metrics"></div>
+                  </section>
+                  <section class="qc-card" id="qc-step-two" aria-labelledby="qc-analysis-title" hidden>
+                    <h4 id="qc-analysis-title">分析 · 类目识别与通话行为</h4>
+                    <div class="qc-analysis" id="qc-analysis"></div>
+                  </section>
+                  <div id="qc-result" role="status" tabindex="-1"></div>
+                </div>
               </div>
+              <p class="qc-note">以上为模拟演示数据，企业、号码与通话文本均为虚构，不构成真实风险判断</p>
             </div>
           </div>
         </div>
-        <p class="experience-note">示例文字为虚构内容，仅用于说明信息组织方式。</p>
         <div class="demo-frame-wrap" id="live-demo-input" data-reveal>
           <div class="demo-placeholder" id="demo-placeholder" hidden></div>
           <iframe class="demo-frame" id="demo-frame" src="./demo/?embed=1" title="DeepGuard 语音风控功能体验" loading="lazy" allowfullscreen></iframe>
@@ -704,19 +666,6 @@
     document.querySelectorAll('[data-brand]').forEach(function (node) { node.textContent = brandName; });
     document.title = brandName + '｜语音风控智能体';
 
-    const caseButtons = document.querySelectorAll('[data-case-button]');
-    const caseViews = document.querySelectorAll('[data-case-view]');
-    caseButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        const next = button.dataset.caseButton;
-        caseButtons.forEach(function (item) {
-          const active = item === button;
-          item.classList.toggle('active', active);
-          item.setAttribute('aria-pressed', String(active));
-        });
-        caseViews.forEach(function (view) { view.hidden = view.dataset.caseView !== next; });
-      });
-    });
     document.querySelectorAll('.mobile-nav nav a').forEach(function (link) {
       link.addEventListener('click', function () { link.closest('details').open = false; });
     });
@@ -724,8 +673,7 @@
     (function () {
       const find = (id) => document.getElementById(`qc-${id}`);
       const experience = document.getElementById('experience');
-      const firstQcButton = experience.querySelector('[data-qc-case="0"]');
-      const multiView = experience.querySelector('[data-case-view="multi"]');
+      const caseButtons = experience.querySelectorAll('[data-qc-case]');
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const names = ['一', '二', '三', '四', '五', '六'];
       const metricNames = ['号码接入时长', '异地呼叫占比', '被叫离散度', '日均呼叫频次', '企业接入平台时长', '投诉率', '企业号码数量'];
@@ -894,6 +842,11 @@
 
       function select(index) {
         current = index;
+        caseButtons.forEach((caseButton) => {
+          const active = Number(caseButton.dataset.qcCase) === index;
+          caseButton.classList.toggle('active', active);
+          caseButton.setAttribute('aria-pressed', String(active));
+        });
         const { data, script, mets, ana } = CASES[index];
         updateHeading();
         find('call-id').textContent = data.callId;
@@ -968,18 +921,14 @@
         if (motion.matches && playing) finish();
       });
 
-      experience.querySelectorAll('[data-case-button]').forEach((caseButton) => {
+      caseButtons.forEach((caseButton) => {
         caseButton.addEventListener('click', () => {
-          if (multiView.hidden) {
-            if (playing) select(current);
-            if (window.location.hash === '#qc-demo') window.history.replaceState(null, '', '#experience');
-          } else {
-            const index = Number(caseButton.dataset.qcCase);
-            if (current !== index) select(index);
-            if (window.location.hash !== '#qc-demo') window.history.replaceState(null, '', '#qc-demo');
-          }
+          const index = Number(caseButton.dataset.qcCase);
+          if (current !== index) select(index);
+          if (window.location.hash !== '#qc-demo') window.history.replaceState(null, '', '#qc-demo');
         });
       });
+
       function scrollToExperience() {
         // 用布局位置避开案例框入场时的 transform 偏移。
         const margin = parseFloat(window.getComputedStyle(experience).scrollMarginTop);
@@ -988,7 +937,7 @@
 
       function followDeepLink() {
         if (window.location.hash !== '#qc-demo') return;
-        firstQcButton.click();
+        if (current !== 0) select(0);
         scrollToExperience();
       }
       window.addEventListener('hashchange', followDeepLink);
@@ -998,7 +947,7 @@
         // 刷新时浏览器可能在初次定位之后恢复旧位置，等页面显示后的下一帧再定位。
         window.addEventListener('pageshow', () => {
           window.requestAnimationFrame(() => {
-            if (window.location.hash === '#qc-demo' && firstQcButton.classList.contains('active')) {
+            if (window.location.hash === '#qc-demo' && current === 0) {
               scrollToExperience();
             }
           });
